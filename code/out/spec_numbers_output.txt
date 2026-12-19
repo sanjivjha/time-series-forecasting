@@ -1,0 +1,56 @@
+== 1. Totals and the taxi/app mix ==
+              taxi      app  app_share
+hour_local                            
+2019        82.529  234.630      0.740
+2020        26.383  143.310      0.845
+2021        31.973  174.597      0.845
+2022        40.496  212.416      0.840
+2023        39.097  232.490      0.856
+2024        41.830  239.470      0.851
+2025        49.314  243.590      0.832
+2026        38.379  211.886      0.847
+taxi: Jan-Oct 2025 vs 2024 +18.4%, Jan-Oct 2026 vs 2025 -5.8%
+app: Jan-Oct 2025 vs 2024 +1.1%, Jan-Oct 2026 vs 2025 +5.6%
+total: Jan-Oct 2025 vs 2024 +3.7%, Jan-Oct 2026 vs 2025 +3.7%
+COVID: taxi trips 7,664,760 (Feb 2019) -> 273,644 (Apr 2020); app trips 21,725,100 (Feb 2020) -> 4,312,909 (Apr 2020)
+congestion pricing start: 2025-01-05
+
+== 2. 2025 yardsticks: all rides, issued 18:00 the day before ==
+2025 rides: 292.9M, mean 33,436/h, peak 87,034, low 85; MASE scale (2022-24) 2,692
+  raw peak and low are clock-change artefacts; without those two hours: peak 73,324 (31 Dec 21:00), low 4,324 (04 Feb 03:00)
+  same hour yesterday (leak after 17:00)   MAE   5,084  MAPE  24.3%  MASE 1.89
+  seasonal naive (same hour last week)     MAE   2,833  MAPE  13.6%  MASE 1.05
+  mean of last 4 weeks                     MAE   2,666  MAPE  12.7%  MASE 0.99
+  LightGBM first pass                      MAE   1,833  MAPE   9.7%  MASE 0.68
+  LightGBM fit time 2.3 s; bias (actual - forecast) +106
+  LightGBM MAE on holidays 2,989, other days 1,787
+  leaky model (yesterday's same hour + actual weather) MAE 1,680
+  day-ahead temperature forecast MAE 1.52 C over 42,588 hours (2022-)
+
+== 3. Taxi-only model through congestion pricing (2025) ==
+  taxi 2025: LightGBM MAE 519, bias +186/h; seasonal naive MAE 727
+  monthly bias: [236, 121, 245, 65, 357, 315, 193, 159, 262, 130, 46, 100]
+
+== 4. Zones, boroughs, sparse series (2025) ==
+  taxi: zones with a pickup 262; zone-hours with none 0.370; zones empty >50% of hours 88, >90% 31
+  all rides: zones 263; zone-hours with none 0.034
+  borough shares: {'Bronx': 0.109, 'Brooklyn': 0.229, 'EWR': 0.0, 'Manhattan': 0.452, 'Queens': 0.197, 'Staten Island': 0.013, 'Unknown': 0.0}
+  busiest zone: LaGuardia Airport, 709 rides/h
+
+== 5. Holidays, events, clock changes ==
+  Thanksgiving 2025: 759,410 rides vs 880,964 a week earlier
+  Christmas 2025: 594,334 rides vs 899,473 a week earlier
+  New Year's Eve 2025: 882,298 rides vs 748,885 a week earlier
+  Marathon Sunday 2025: 865,569 rides vs 836,130 a week earlier
+  9 Mar 2025 01:00-04:00 rides: [42315, 85, 32916, 23379] (02:00 does not exist in local time)
+  2 Nov 2025 00:00-03:00 rides: [59886, 87034, 29257, 23629] (01:00 happens twice)
+
+== 6. Newest period: 2 Jan - 31 Oct 2026, LightGBM refit on 2022-2025; Chronos-3 zero-shot with --fm ==
+  chronos-3-tiny: 7,272 hours forecast in 14.7 s on CPU (2 threads); 10-90% band covers 85.6%
+  chronos-3-small: 7,272 hours forecast in 127.1 s on CPU (2 threads); 10-90% band covers 83.1%
+  hours 7,272, mean rides/h 34,299
+  seasonal naive                           MAE  3,029  holidays  5,225  other  2,954  MAPE  16.3%
+  LightGBM                                 MAE  2,057  holidays  2,628  other  2,038  MAPE  12.1%
+  chronos-3-tiny                           MAE  2,140  holidays  4,135  other  2,072  MAPE  12.5%
+  chronos-3-small                          MAE  1,919  holidays  4,165  other  1,843  MAPE  11.9%
+  average of LightGBM and chronos-3-small  MAE  1,833  holidays  3,098  other  1,790  MAPE  11.4%

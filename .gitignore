@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.env
+.env.*
+.DS_Store
+# downloaded by code/get_data.py, not shipped
+data/weather_nyc.parquet
+data/_tlc_tmp.parquet
+data/rides_zone_hourly_rebuilt.parquet

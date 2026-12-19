@@ -1,0 +1,49 @@
+== 2.1 Baselines, 2025 ==
+  naive (17:00 value, held flat)                   MAE  14,774  RMSE  19,385
+  seasonal naive, daily (D-1 if known, else D-2)   MAE   6,081  RMSE   9,233
+  seasonal naive, weekly (same hour last week)     MAE   2,833  RMSE   4,930
+  mean of last 4 weeks                             MAE   2,666  RMSE   4,385
+  climatology (2022-24 hour-of-week mean)          MAE   3,713  RMSE   5,141
+  mean of k weeks, chosen on 2024 (validation):
+    k=1: 2024 MAE  2,865   2025 MAE  2,833
+    k=2: 2024 MAE  2,749   2025 MAE  2,788
+    k=3: 2024 MAE  2,632   2025 MAE  2,738
+    k=4: 2024 MAE  2,570   2025 MAE  2,666
+    k=5: 2024 MAE  2,556   2025 MAE  2,610
+    k=6: 2024 MAE  2,497   2025 MAE  2,612
+    k=7: 2024 MAE  2,486   2025 MAE  2,626
+    k=8: 2024 MAE  2,507   2025 MAE  2,645
+  best k on 2024: 7 (2025 MAE 2,626)
+  median of last 4 weeks: 2025 MAE 2,554
+
+== 2.2 Metrics by hand ==
+  hour   actual  forecast(last week)  error  |error|  error^2  |error|/actual
+  04:00    8,229      7,546       +683      683      466,489  0.083
+  08:00   51,391     46,671     +4,720    4,720   22,278,400  0.092
+  13:00   33,672     33,129       +543      543      294,849  0.016
+  18:00   49,882     47,460     +2,422    2,422    5,866,084  0.049
+  MAE 2,092.0  RMSE 2,688.2  MAPE 6.0%
+  MASE scale = MAE of same-hour-last-week on 2022-24 = 2,692.0; MASE of these 4 errors = 0.78
+  skill score of mean-of-4-weeks vs same-hour-last-week, 2025: 1 - 2,666/2,833 = 0.059
+
+== 2.3 MAPE ==
+  mean of 4 weeks, 2025: MAPE 12.71%; worst hour 09 Mar 02:00: actual 85, forecast 29,032, APE 34,056%
+  MAPE without that one hour: 8.83% (MAE 2,666.3 -> 2,663.3)
+  MAPE by hour of day: 02:00 109.3%, 13:00 6.0%, 18:00 7.8%; hours with APE over 100%: 42
+  forecast x 0.90: MAE  4,264  MAPE 16.46%  bias  +3,424
+  forecast x 0.95: MAE  3,167  MAPE 13.67%  bias  +1,757
+  forecast x 1.00: MAE  2,666  MAPE 12.71%  bias     +90
+  forecast x 1.05: MAE  3,030  MAPE 14.33%  bias  -1,578
+  forecast x 1.10: MAE  4,041  MAPE 17.84%  bias  -3,245
+
+== 2.4 Sparse demand ==
+  taxi zone-hours with no pickup in 2025: 0.370; zones empty in >90% of hours: 31
+  taxi pickups per day, 2025: zones with 50-95% zero days: 16
+  zero                   mean MAE 0.378 pickups/day   mean bias +0.378
+  mean of last 28 days   mean MAE 0.462 pickups/day   mean bias +0.010
+  Croston                mean MAE 0.465 pickups/day   mean bias +0.009
+  TSB                    mean MAE 0.463 pickups/day   mean bias +0.007
+  average pickups per zone-day in these zones: 0.378; median 0 share of zone-days 0.74
+  example zone 206: Saint George/New Brighton (Staten Island), zero days in 2025 62%, 2025 total 194 pickups
+
+figures saved: ['ch02_fig_01.png', 'ch02_fig_02.png', 'ch02_fig_03.png']

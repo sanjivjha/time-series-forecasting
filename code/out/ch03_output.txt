@@ -1,0 +1,55 @@
+== 3.1 Cycles ==
+variance share 2024-25: {'trend': np.float64(0.023), 'daily': np.float64(0.724), 'weekly': np.float64(0.219), 'remainder': np.float64(0.034)}
+daily component range -27,616 to 19,878; weekly component range -19,621 to 25,889
+2025 rides per weekday (average day): {'Mon': '699,146', 'Tue': '739,626', 'Wed': '802,691', 'Thu': '819,625', 'Fri': '870,363', 'Sat': '914,226', 'Sun': '787,086'}
+2025 rides per day by month: lowest 738,447 (Aug), highest 853,602 (Dec)
+
+== 3.2 Mix ==
+              taxi      app  app_share
+hour_local                            
+2019        82.529  234.630      0.740
+2020        26.383  143.310      0.845
+2021        31.973  174.597      0.845
+2022        40.496  212.416      0.840
+2023        39.097  232.490      0.856
+2024        41.830  239.470      0.851
+2025        49.314  243.590      0.832
+2026        38.379  211.886      0.847
+COVID: taxi 7,664,760 (Feb 2019) -> 273,644 (Apr 2020), -96.4%; app 21,725,100 (Feb 2020) -> 4,312,909 (Apr 2020), -80.1%
+taxi: Jan-Oct 2025 vs 2024 +18.4%; 2026 vs 2025 -5.8%
+app: Jan-Oct 2025 vs 2024 +1.1%; 2026 vs 2025 +5.6%
+rides: Jan-Oct 2025 vs 2024 +3.7%; 2026 vs 2025 +3.7%
+taxi share of rides, 31 days before vs after congestion pricing (2025-01-05): 0.147 -> 0.151
+
+== 3.3 Holidays and events ==
+  New Year's Day     Wed 01 Jan:   754,763 vs   822,294 median of 4 prior same weekdays (-8.2%)
+  Memorial Day       Mon 26 May:   621,613 vs   714,329 median of 4 prior same weekdays (-13.0%)
+  Independence Day   Fri 04 Jul:   662,170 vs   856,549 median of 4 prior same weekdays (-22.7%)
+  Marathon Sunday    Sun 02 Nov:   865,569 vs   835,013 median of 4 prior same weekdays (+3.7%)
+  Thanksgiving       Thu 27 Nov:   759,410 vs   874,926 median of 4 prior same weekdays (-13.2%)
+  Christmas Day      Thu 25 Dec:   594,334 vs   919,100 median of 4 prior same weekdays (-35.3%)
+  New Year's Eve     Wed 31 Dec:   882,298 vs   855,334 median of 4 prior same weekdays (+3.2%)
+  NY holidays in 2025 (holidays package): 14
+  Marathon Sunday was also the autumn clock change: without the repeated hour (~43,165 rides) it had 822,404 rides (-1.5% vs median of 4 prior Sundays)
+
+== 3.4 Clock changes ==
+  9 Mar 2025: [('00:00', 51329, 9604, 41725), ('01:00', 42315, 7929, 34386), ('02:00', 85, 0, 85), ('03:00', 32916, 6228, 26688), ('04:00', 23379, 3957, 19422)]
+  2 Nov 2025: [('00:00', 59886, 9856, 50030), ('01:00', 87034, 11742, 75292), ('02:00', 29257, 3902, 25355), ('03:00', 23629, 3157, 20472)]
+  raw 2025 peak 87,034 at 02 Nov 01:00; low 85 at 09 Mar 02:00
+  without the two clock-change hours: peak 73,324 at 31 Dec 21:00; low 4,324 at 04 Feb 03:00
+  01:00 on the Sunday before (26 Oct): 43,869; doubled hour / that = 1.98
+
+== 3.5 Outliers ==
+  Fri 26 Dec: 629,347 rides = 0.60 x median of 4 prior same weekdays; precip 7.5 mm, snow 5.1 cm, mean temp -4.6 C
+  Sat 27 Dec: 638,433 rides = 0.63 x median of 4 prior same weekdays; precip 4.5 mm, snow 3.0 cm, mean temp -4.0 C
+  Thu 02 Jan: 615,586 rides = 0.70 x median of 4 prior same weekdays; precip 0.0 mm, snow 0.0 cm, mean temp 2.4 C
+  Fri 03 Jan: 705,565 rides = 0.74 x median of 4 prior same weekdays; precip 0.0 mm, snow 0.0 cm, mean temp 0.3 C
+  Fri 28 Nov: 707,773 rides = 0.76 x median of 4 prior same weekdays; precip 0.0 mm, snow 0.0 cm, mean temp 2.6 C
+  Sat 29 Nov: 757,218 rides = 0.76 x median of 4 prior same weekdays; precip 0.0 mm, snow 0.0 cm, mean temp 1.9 C
+
+== 3.6 Geography ==
+  borough shares: {'Bronx': 0.109, 'Brooklyn': 0.229, 'EWR': 0.0, 'Manhattan': 0.452, 'Queens': 0.197, 'Staten Island': 0.013, 'Unknown': 0.0}
+  busiest zone LaGuardia Airport: 709 rides/h; zones 263
+  taxi share of rides by borough: {'Bronx': 0.012, 'Brooklyn': 0.028, 'Manhattan': 0.319, 'Queens': 0.083}
+
+figures saved: ['ch03_fig_01.png', 'ch03_fig_02.png', 'ch03_fig_03.png', 'ch03_fig_04.png']

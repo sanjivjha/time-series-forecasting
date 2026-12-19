@@ -1,0 +1,27 @@
+== 4.1-4.3 Backtests over 2025 ==
+  hold-out (fit once on 2022-24): MAE 1,833
+  rolling origin, expanding, refit monthly         (12 fits): MAE 1,795
+  rolling origin, expanding, refit weekly          (52 fits): MAE 1,766
+  rolling origin, sliding 365 days, refit monthly  (12 fits): MAE 2,011
+  rolling origin, expanding from Feb 2019 incl. COVID, monthly: MAE 1,618
+  backtests took 167 s
+  MAE by quarter, hold-out vs weekly refit: {'hold-out': [2107, 1742, 1445, 2044], 'weekly': [1962, 1712, 1434, 1968]}
+  bias over 2025: hold-out +106, weekly refit +112
+
+== 4.4 Leakage ==
+  + same hour yesterday                    MAE  1,758  (+4.1% vs honest 1,833)
+  + actual weather instead of forecast     MAE  1,749  (+4.6% vs honest 1,833)
+  both leaks                               MAE  1,680  (+8.3% vs honest 1,833)
+  day-before temperature forecast error: MAE 1.52 C over 42,588 hours
+  same-hour-yesterday leak by hour: 00-17 honest 1,662 vs leaky 1,584; 18-23 honest 2,346 vs leaky 2,281
+
+== 4.6 Preprocessing leak ==
+  + trailing 7-day mean (lagged a week)      MAE  1,909
+  + centered 7-day mean (uses the future)    MAE  1,814
+
+== 4.7 Diebold-Mariano ==
+  same hour last week vs LightGBM (hold-out): mean daily MAE difference +1,000 rides/h, DM = 5.39, p = 0.0000 (n = 365 days)
+  same hour last week vs mean of 4 weeks: mean daily MAE difference +167 rides/h, DM = 1.07, p = 0.2841 (n = 365 days)
+  LightGBM hold-out vs LightGBM weekly refit: mean daily MAE difference +37 rides/h, DM = 2.26, p = 0.0239 (n = 365 days)
+
+figures saved: ['ch04_fig_01.png', 'ch04_fig_02.png', 'ch04_fig_03.png']

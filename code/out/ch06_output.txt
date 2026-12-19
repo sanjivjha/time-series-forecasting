@@ -1,0 +1,71 @@
+== 6.1 The table ==
+  one row per target hour; columns: ['hour', 'dow', 'doy', 'hol', 'lag168', 'lag336', 'lag_d2', 'last_known', 'temp_fc', 'rain_fc']
+  row for Tue 14 Oct 2025 20:00: {'hour': np.int32(20), 'dow': np.int32(1), 'doy': np.int32(287), 'hol': np.False_, 'lag168': 40499.0, 'lag336': 41476.0, 'lag_d2': 42454.0, 'last_known': 44814.0, 'temp_fc': 13.7, 'rain_fc': 0.0}
+  training rows 2022-24: 26,304; test rows 2025: 8,760
+  first-pass LightGBM, seeds 0/1/2: MAE 1,833, 1,832, 1,835 (spread 3)
+  vs seasonal naive 2,833, mean of 4 weeks 2,666; MASE 0.68
+  + rolling stats (7-day mean a week back, D-2 total, mean of 4 weeks): MAE 1,871
+
+== 6.2 Strategies ==
+  direct, one model per hour of day (24 models): MAE 1,978  (3 s)
+  recursive one-hour model run 30 steps from 17:00: MAE 1,957  (3 s)
+  (the same one-hour model scored on true lags, i.e. 1 hour ahead: MAE 1,005)
+  recursive MAE at horizons 1, 6, 12, 24, 30 h: ['1,279', '2,464', '794', '2,102', '2,847']
+
+== 6.5 Importance ==
+  gain share: {'lag168': 0.679, 'lag336': 0.231, 'doy': 0.023, 'last_known': 0.021, 'hour': 0.016, 'temp_fc': 0.008, 'lag_d2': 0.007, 'dow': 0.006, 'hol': 0.005, 'rain_fc': 0.002}
+  split share: {'lag168': np.float64(0.114), 'lag336': np.float64(0.108), 'doy': np.float64(0.198), 'last_known': np.float64(0.164), 'hour': np.float64(0.089), 'temp_fc': np.float64(0.13), 'lag_d2': np.float64(0.099), 'dow': np.float64(0.054), 'hol': np.float64(0.012), 'rain_fc': np.float64(0.031)}
+  permutation on 2025 (MAE increase, rides/h): {'lag168': 3854.0, 'lag336': 3507.0, 'hour': 2162.0, 'dow': 759.0, 'doy': 616.0, 'last_known': 566.0, 'lag_d2': 357.0, 'temp_fc': 352.0, 'hol': 153.0, 'rain_fc': 75.0}
+  refit without lag336    : MAE 1,805 (-29)
+  refit without lag168    : MAE 1,854 (+21)
+  refit without last_known: MAE 1,883 (+50)
+  refit without temp_fc   : MAE 1,844 (+11)
+
+== 6.6 Tuning ==
+ num_leaves  min_child  lr  val2024  test2025
+          7         20 0.0   2237.0    2171.0
+          7         20 0.0   2108.0    1934.0
+          7        200 0.0   2267.0    2178.0
+          7        200 0.0   2146.0    1982.0
+         31         20 0.0   2007.0    1884.0
+         31         20 0.0   2029.0    1856.0
+         31        200 0.0   2079.0    1933.0
+         31        200 0.0   2082.0    1898.0
+        127         20 0.0   1977.0    1800.0
+        127         20 0.0   2087.0    1884.0
+        127        200 0.0   2076.0    1915.0
+        127        200 0.0   2119.0    1953.0
+  chosen on 2024 validation: leaves 127, min_child 20, lr 0.02 -> 2025 MAE 1,800
+  best if you peek at 2025:  leaves 127, min_child 20, lr 0.02 -> 2025 MAE 1,800
+  spread of 2025 MAE over the grid: 1,800 to 2,178
+
+== 6.3-6.4 Zones ==
+  zone rows: train 2024 2,310,192, test 2025 2,303,880; features built in 1 s
+  global regression: zone MAE 15.98, sparse-zone MAE 1.540, negative forecasts 1.2%, summed-to-city MAE 1,919 (41 s)
+  global poisson   : zone MAE 15.90, sparse-zone MAE 1.131, negative forecasts 0.0%, summed-to-city MAE 1,937 (68 s)
+  global tweedie   : zone MAE 15.78, sparse-zone MAE 1.099, negative forecasts 0.0%, summed-to-city MAE 1,932 (69 s)
+  zones with mean < 5 rides/h in 2024: 17
+  seasonal naive by zone: zone MAE 21.70
+  20 zones, local Poisson models fitted in 8 s
+  global better in 7 of 20 zones; mean MAE global 19.37 vs local 19.02
+ zone   mean2024  global  local  ratio
+  132 719.659973  103.75 101.47   1.02
+  246 374.899994   55.10  52.53   1.05
+    7 266.779999   28.93  30.15   0.96
+  100 227.919998   27.97  26.64   1.05
+  137 200.860001   22.68  22.03   1.03
+  226 167.350006   19.67  20.43   0.96
+   26 134.470001   25.26  23.99   1.05
+  125 120.410004   17.91  16.92   1.06
+  189 100.620003   15.11  14.92   1.01
+  208  87.139999   11.30  11.57   0.98
+  191  77.989998    9.99  10.69   0.93
+   28  66.910004    9.01   9.17   0.98
+  121  59.439999    9.05   8.70   1.04
+  133  51.869999    8.24   8.19   1.01
+  257  40.000000    7.70   7.80   0.99
+  118  27.620001    4.92   4.78   1.03
+  251  20.870001    4.45   4.34   1.03
+   31  11.680000    4.41   4.13   1.07
+  265   3.870000    1.88   1.88   1.00
+  105   0.010000    0.04   0.01   6.33

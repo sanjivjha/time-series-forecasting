@@ -1,0 +1,33 @@
+== 1.1 The target ==
+2025: 292,903,637 rides = 49,313,953 taxi + 243,589,684 app; mean 33,436 rides per hour
+  Tue 14 Oct 2025 04:00: 8,229 rides (549 taxi, 7,680 app)
+  Tue 14 Oct 2025 08:00: 51,391 rides (7,569 taxi, 43,822 app)
+  Tue 14 Oct 2025 18:00: 49,882 rides (11,079 taxi, 38,803 app)
+  week of 13-19 Oct 2025: 5,825,065 rides; busiest hour 59,115 (Sat 19:00); quietest 5,226 (Tue 03:00)
+
+== 1.2 Issue time and horizon ==
+issued Mon 13 Oct 18:00; target hours Tue 00:00 to 23:00; horizon (to the start of each hour) 6 to 29 hours
+
+== 1.3 Information set ==
+target Tue 14 Oct 20:00, actual 42,026 rides; last hour known at issue Mon 17:00
+  same hour yesterday (Mon 20:00)              34,426  NOT known at 18:00
+  same hour two days earlier (Sun 20:00)       42,454  known
+  same hour last week (Tue 7 Oct 20:00)        40,499  known
+  last complete hour (Mon 17:00)               44,814  known
+hours of day D whose 'same hour yesterday' is unknown at issue: 6 of 24 (18:00-23:00)
+
+== 1.4 Cost of error ==
+Tuesdays 18:00 in 2025: n=52, median 47,232, mean 46,904, min 38,923, max 56,083
+  constant forecast = median 47,232: MAE 3,174.2, RMSE 4,050.7
+  constant forecast = mean 46,904: MAE 3,188.9, RMSE 4,037.5
+  teaching values: $6 per ride short, $2 per ride of idle supply -> plan to the 0.75 quantile = 49,304
+  average cost per Tuesday 18:00: plan to median $12,041, to mean $12,755, to 0.75 quantile $10,258
+
+== 1.5 Yardsticks, 2025 ==
+  Same hour yesterday (a leak)   MAE   5,084  RMSE   8,056  MAPE  24.3%  MASE 1.89
+  Same hour last week            MAE   2,833  RMSE   4,930  MAPE  13.6%  MASE 1.05
+  Mean of last 4 weeks           MAE   2,666  RMSE   4,385  MAPE  12.7%  MASE 0.99
+  First-pass LightGBM            MAE   1,833  RMSE   2,836  MAPE   9.7%  MASE 0.68
+  LightGBM error vs same hour last week: 35% lower MAE
+
+figures saved: ['ch01_fig_01.png', 'ch01_fig_02.png', 'ch01_fig_03.png']

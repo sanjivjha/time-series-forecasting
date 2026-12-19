@@ -9,3 +9,5 @@ __pycache__/
 data/weather_nyc.parquet
 data/_tlc_tmp.parquet
 data/rides_zone_hourly_rebuilt.parquet
+# figures are written by the chapter scripts
+images/

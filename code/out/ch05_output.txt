@@ -1,0 +1,50 @@
+== Yardsticks for daily totals, 2025 (forecast at 18:00 on D-1, last full day D-2) ==
+  mean day 802,476 rides
+  same day last week: MAE 48,486 rides/day
+  LightGBM hourly forecasts summed: MAE 24,685 rides/day
+
+== 5.1 ETS ==
+  ETS(A,N,A)   AIC   26422.9  params smoothing_level=0.666, smoothing_seasonal=0.079
+  ETS(A,Ad,A)  AIC   26426.1  params smoothing_level=0.663, smoothing_trend=0.000, smoothing_seasonal=0.079, damping_trend=0.971
+  ETS(M,N,M)   AIC   26355.6  params smoothing_level=0.628, smoothing_seasonal=0.000
+  lowest AIC: ETS(M,N,M)
+  ETS(A,N,A)   2-day-ahead, parameters fixed from 2022-24: MAE 40,178 rides/day
+  ETS(A,Ad,A)  2-day-ahead, parameters fixed from 2022-24: MAE 40,160 rides/day
+  ETS(M,N,M)   2-day-ahead, parameters fixed from 2022-24: MAE 37,436 rides/day
+  ETS rolling took 18 s
+  ETS(M,N,M): holidays MAE 61,152, other days 36,490
+  LightGBM:      holidays MAE 24,633, other days 24,687
+  ETS(A,N,A) alpha = 0.666, gamma = 0.079
+  top-down hourly (ETS day x 4-week hour profile): MAE 2,420 rides/h vs LightGBM 1,833 (same 8760 hours)
+
+== 5.2 ARIMA ==
+  ACF of daily totals 2022-24, lags 1, 2, 7, 14: [np.float64(0.66), np.float64(0.2), np.float64(0.73), np.float64(0.65)]
+  ACF after weekly differencing, lags 1, 2, 7, 14: [np.float64(0.65), np.float64(0.44), np.float64(-0.33), np.float64(-0.08)]
+  SARIMA(1,0,1)(0,1,1)7 on 2022-24: ar.L1=0.904, ma.L1=-0.210, ma.S.L7=-0.933 AIC 26365.0
+  by hand for 2025-01-01: 782,474; statsmodels: 782,474; actual 754,763
+    pieces: same day last week 562,270, phi*z_T +82,484, theta*e_T -32,818, Theta*e_(T-6) +178,898, cross -8,360
+  SARIMA 2-day-ahead, parameters fixed from 2022-24: MAE 37,129 rides/day
+
+== 5.3 Fourier terms ==
+  daily K= 3, weekly K= 3, yearly K=0:  14 regressors, 2025 MAE 5,323 rides/h
+  daily K= 6, weekly K= 6, yearly K=0:  26 regressors, 2025 MAE 4,750 rides/h
+  daily K=10, weekly K=10, yearly K=0:  42 regressors, 2025 MAE 4,346 rides/h
+  daily K=10, weekly K=20, yearly K=0:  62 regressors, 2025 MAE 3,184 rides/h
+  daily K=10, weekly K=20, yearly K=3:  68 regressors, 2025 MAE 3,195 rides/h
+  daily K=12, weekly K=40, yearly K=3: 112 regressors, 2025 MAE 3,065 rides/h
+  dummy check: one dummy per hour of week would need 167 regressors
+
+== 5.4 SARIMAX ==
+  SARIMAX window starts 2022-01-02; days with a missing forecast after that, carried forward: 20
+  holiday only                 MAE 36,591 rides/day; hol=-50,893 (se 5,645)
+  holiday + weather forecast   MAE 34,173 rides/day; hol=-49,828 (se 5,598), rain_fc=1,237 (se 174), cold_fc=1,513 (se 616), heat_fc=5,749 (se 3,898)
+  holidays: SARIMA 58,319 -> with holiday dummy 63,139
+  days with >= 10 mm forecast rain in 2025: 25; MAE there: holiday-only 50,834, +weather 47,736
+
+== 5.5 Intervention ==
+  taxi: step at 5 Jan 2025 = +13,459 rides/day (95% CI -3,792 to +30,710); +10.9% of the Oct-Dec 2024 mean (122,944)
+  app: step at 5 Jan 2025 = +40,320 rides/day (95% CI -43,453 to +124,092); +6.1% of the Oct-Dec 2024 mean (663,964)
+  taxi, 6 Jan-31 Mar: 2024 107,773/day, 2025 128,169/day (+18.9%)
+  app,  6 Jan-31 Mar: 2024 668,135/day, 2025 673,156/day (+0.8%)
+
+figures saved: ['ch05_fig_01.png', 'ch05_fig_02.png', 'ch05_fig_03.png', 'ch05_fig_04.png']

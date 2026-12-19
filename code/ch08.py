@@ -67,11 +67,16 @@ def ctx_df(day_list, weeks, covariates=False):
     return pd.concat(parts), (pd.concat(fut) if covariates else None)
 
 
-def run(pipe, day_list, weeks=12, covariates=False, text=None):
+def run(pipe, day_list, weeks=12, covariates=False, text=None, like_text=False):
+    """cross_learning=False always: the items of one batch are other forecast days of the same series, and
+    sharing across them would let a forecast read later days' contexts (a look-ahead leak). like_text=True also
+    switches off the averaging tricks that the pipeline turns off whenever text is given, for a fair baseline."""
     df, fut = ctx_df(day_list, weeks, covariates)
     t0 = time.time()
     kw = dict(prediction_length=30, quantile_levels=[0.1, 0.5, 0.9], id_column="id", timestamp_column="timestamp",
-              target="target")
+              target="target", cross_learning=False)
+    if like_text:
+        kw.update(symmetric_averaging=False, context_upsampling=False, trend_differencing=False)
     pr = pipe.predict_df(df, fut, text=text, **kw) if (fut is not None or text is not None) else pipe.predict_df(df, **kw)
     secs = time.time() - t0
     pr["timestamp"] = pd.to_datetime(pr["timestamp"])
@@ -90,7 +95,7 @@ def score(pr, name, secs, hours=None):
     return p
 
 
-print(f"\n== 8.1 Sizes, 12 weeks of context, {len(days)} forecasts, {torch.get_num_threads()} CPU threads ==")
+print(f"\n== 8.1 Sizes, 12 weeks of context, {len(days)} forecasts, {torch.get_num_threads()} CPU threads, cross_learning=False ==")
 pipes, preds, prs = {}, {}, {}
 for size in ["tiny", "mini", "small"]:
     pipes[size] = Chronos3Pipeline.from_pretrained(f"amazon/chronos-3-{size}", device_map="cpu")
@@ -122,13 +127,13 @@ ax.set_xticks(range(0, 24, 3))
 ax.set_xlabel("Hour of day")
 ax.set_ylabel("MAE, rides per hour")
 ax.legend(fontsize=9)
-finish(fig, ax, "Same overall score, different hours of strength",
+finish(fig, ax, "Chronos-3 Small wins most hours of the day",
        "Day-ahead forecasts of hourly NYC rides, MAE by hour, 2 Jan - 31 Oct 2026",
        os.path.join(IMG, "ch08_fig_01.png"))
 
 # ---------- context length (tiny)
 print("\n== 8.1b Context length (Chronos-3 tiny) ==")
-for wk in (4, 52):
+for wk in (4, 53):
     pr, secs = run(pipes["tiny"], days, weeks=wk)
     score(pr, f"tiny, {wk} weeks of context", secs)
 
@@ -139,12 +144,12 @@ print(f"  LightGBM on these days: MAE {mae(y[hol_hours], gbm[hol_hours]):,.0f}")
 res83 = {}
 pr, s_ = run(pipes["small"], hol_days)
 res83["no calendar, 12 weeks"] = score(pr, "small, no calendar, 12 weeks", s_, hol_hours)
-pr, s_ = run(pipes["small"], hol_days, weeks=52)
-res83["no calendar, 52 weeks"] = score(pr, "small, no calendar, 52 weeks", s_, hol_hours)
+pr, s_ = run(pipes["small"], hol_days, weeks=53)
+res83["no calendar, 53 weeks"] = score(pr, "small, no calendar, 53 weeks", s_, hol_hours)
 pr, s_ = run(pipes["small"], hol_days, covariates=True)
 res83["holiday + temperature covariates, 12 weeks"] = score(pr, "small, holiday + temp covariates, 12 weeks", s_, hol_hours)
-pr, s_ = run(pipes["small"], hol_days, weeks=52, covariates=True)
-res83["holiday + temperature covariates, 52 weeks"] = score(pr, "small, holiday + temp covariates, 52 weeks", s_, hol_hours)
+pr, s_ = run(pipes["small"], hol_days, weeks=53, covariates=True)
+res83["holiday + temperature covariates, 53 weeks"] = score(pr, "small, holiday + temp covariates, 53 weeks", s_, hol_hours)
 
 # text: one hand-written statement per holiday, sized by the same holiday's effect a year earlier
 daily = y.resample("D").sum()
@@ -185,25 +190,44 @@ for r in texts_out:
 print(f"  statements for {len(items)} of {len(hol_days)} holidays (the others had no same-named holiday a year earlier)")
 text_days = [D for D in hol_days if str(D.date()) in items]
 text_hours = pd.DatetimeIndex(np.concatenate([y[D:D + pd.Timedelta(hours=23)].index for D in text_days]))
-pr_nt, s_ = run(pipes["small"], text_days)
-p_nt = score(pr_nt, "small, no text (same days)", s_, text_hours)
+pr_nt, s_ = run(pipes["small"], text_days, like_text=True)
+p_nt = score(pr_nt, "small, no text (same days, same settings as with text)", s_, text_hours)
 try:
     pr_t, s_ = run(pipes["small"], text_days, text=ft)
     p_t = score(pr_t, "small, with one text statement per holiday", s_, text_hours)
+    # the same statements without their level hints, to separate the hint from the statement itself
+    ft_nh = ForecastTexts(freq="h", prediction_length=30, text_version=1,
+                          items={k: ItemTranslation(cutoff=v.cutoff, statements=tuple(
+                              Statement(sentence=st.sentence, type=st.type, variate=st.variate, episodes=st.episodes)
+                              for st in v.statements)) for k, v in items.items()})
+    pr_nh, s_ = run(pipes["small"], text_days, text=ft_nh)
+    p_nh = score(pr_nh, "small, same statements without level hints", s_, text_hours)
+    for D in text_days:
+        hrs = y[D:D + pd.Timedelta(hours=23)].index
+        print(f"    {D.date()} hint {items[str(D.date())].statements[0].value_hints[0]:,.0f}/h; day mean actual {y[hrs].mean():,.0f}; "
+              f"no text {p_nt[hrs].sum():,.0f}, text {p_t[hrs].sum():,.0f}, text without hint {p_nh[hrs].sum():,.0f}")
     res83["text statement, 12 weeks"] = p_t
     print(f"  LightGBM on the same days: MAE {mae(y[text_hours], gbm[text_hours]):,.0f}")
     for D in text_days:
         hrs = y[D:D + pd.Timedelta(hours=23)].index
         print(f"    {D.date()} {hol.get(D.date())[:24]:24s} actual {y[hrs].sum():>9,.0f}  no text {p_nt[hrs].sum():>9,.0f}  "
               f"text {p_t[hrs].sum():>9,.0f}  LightGBM {gbm[hrs].sum():>9,.0f}")
+    # statements only where last year's effect was at least 5%: a near-zero statement is not neutral
+    big = {k: v for k, v in items.items() if abs([r for r in texts_out if r[0] == k][0][2]) >= 5}
+    ft_big = ForecastTexts(freq="h", prediction_length=30, text_version=1, items=big)
+    pr_b, s_ = run(pipes["small"], text_days, text=ft_big)
+    p_b = score(pr_b, f"small, text only where last year's effect >= 5% ({len(big)} days)", s_, text_hours)
+    big_hours = pd.DatetimeIndex(np.concatenate([y[pd.Timestamp(k):pd.Timestamp(k) + pd.Timedelta(hours=23)].index for k in big]))
+    print(f"  on those {len(big)} days: no text {mae(y[big_hours], p_nt[big_hours]):,.0f}, text {mae(y[big_hours], p_t[big_hours]):,.0f}, "
+          f"LightGBM {mae(y[big_hours], gbm[big_hours]):,.0f}")
 except Exception as ex:  # the text encoder needs its embedding model; report and go on
     print(f"  text steering failed: {type(ex).__name__}: {str(ex)[:200]}")
     p_t = None
 
 fig, ax = new_fig()
 labels, vals, cols = ["LightGBM"], [mae(y[hol_hours], gbm[hol_hours])], [BLUE]
-for k, c in [("no calendar, 12 weeks", ORANGE), ("no calendar, 52 weeks", ORANGE),
-             ("holiday + temperature covariates, 12 weeks", GREEN), ("holiday + temperature covariates, 52 weeks", GREEN)]:
+for k, c in [("no calendar, 12 weeks", ORANGE), ("no calendar, 53 weeks", ORANGE),
+             ("holiday + temperature covariates, 12 weeks", GREEN), ("holiday + temperature covariates, 53 weeks", GREEN)]:
     labels.append(k.replace("holiday + temperature covariates", "covariates").replace(", ", "\n"))
     vals.append(mae(y[hol_hours], res83[k]))
     cols.append(c)
@@ -213,7 +237,7 @@ for i, v in enumerate(vals):
 ax.set_xticks(range(len(vals)), labels, fontsize=8)
 ax.set_ylabel("MAE on holiday days, rides per hour")
 ax.grid(axis="x", visible=False)
-finish(fig, ax, "Tell a foundation model the calendar and it closes the gap",
+finish(fig, ax, "Covariates help only with a year of context; LightGBM still leads",
        "Chronos-3 Small on the 2026 holidays to 31 Oct, against LightGBM",
        os.path.join(IMG, "ch08_fig_02.png"))
 
@@ -241,7 +265,7 @@ ax.set_xticks(range(1, 11), ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O"])
 ax.set_ylabel("Share of hours inside the 10-90% band, %")
 ax.set_ylim(0, 100)
 ax.grid(axis="x", visible=False)
-finish(fig, ax, "Chronos-3's 80% band holds about 80% of hours",
+finish(fig, ax, "Chronos-3 Small's 80% band runs a little wide, month by month",
        "Chronos-3 Small, zero-shot, hourly NYC rides, coverage by month, 2026",
        os.path.join(IMG, "ch08_fig_03.png"))
 print("\nfigures saved:", sorted(f for f in os.listdir(IMG) if f.startswith("ch08")))

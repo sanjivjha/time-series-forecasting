@@ -77,6 +77,7 @@ for k, v in plans.items():
 print(f"  newsvendor level tau* = {cu}/({cu}+{co}) = {tau_star}")
 taus = np.array(LEVELS)
 costs = [cost(yt, Qdf[t]) / 1e6 for t in taus]
+print("  cost by quantile level ($M):", {t: round(c, 2) for t, c in zip(LEVELS, costs)})
 fig, ax = new_fig()
 ax.plot(taus, costs, color=BLUE, marker="o")
 ax.axvline(tau_star, color=ORANGE, ls="--", lw=1)
@@ -85,8 +86,8 @@ ax.axhline(cost(yt, mean_model) / 1e6, color=GREY, ls=":", lw=1)
 ax.text(0.06, cost(yt, mean_model) / 1e6, "staffing to the mean", va="bottom", fontsize=9, color=GREY)
 ax.set_xlabel("Quantile level staffed to")
 ax.set_ylabel("Cost in 2025, $ million (teaching values)")
-finish(fig, ax, "The cheapest plan staffs to the newsvendor quantile",
-       "Cost of under- and over-supply, $6 per lost ride and $2 per idle slot, 2025",
+finish(fig, ax, "Staffing near the newsvendor quantile is cheapest",
+       r"Cost of under- and over-supply, \$6 per lost ride and \$2 per idle slot, 2025",
        os.path.join(IMG, "ch09_fig_01.png"))
 
 # ---------- 9.3 CRPS and 9.4 calibration
@@ -111,7 +112,7 @@ ax.plot(list(obs_sn), list(obs_sn.values()), color=ORANGE, marker="o", label="Se
 ax.set_xlabel("Nominal quantile level")
 ax.set_ylabel("Observed share of hours below it, 2025")
 ax.legend(fontsize=9)
-finish(fig, ax, "Both forecasts are close to calibrated; one is far sharper",
+finish(fig, ax, "Sharp but overconfident, or wide but honest",
        "Reliability of 12 quantile forecasts for hourly NYC rides, 2025",
        os.path.join(IMG, "ch09_fig_02.png"))
 width_q = float((Qdf[0.9] - Qdf[0.1]).mean())
@@ -145,23 +146,43 @@ pt_te = pd.Series(mt.predict(FT[te]), index=idx[te])
 rt_cal = (T[cal] - pt_cal).abs().values
 qt_split = float(np.quantile(rt_cal, 1 - alpha))
 err_te = (T[te] - pt_te).abs()
+err_all = pd.concat([pd.Series(rt_cal, index=idx[cal]), err_te])     # out-of-sample errors, 2024 and 2025
 days25 = pd.date_range("2025-01-01", "2025-12-31", freq="D")
-gamma = 0.02
-a_t = alpha
-scores = list(rt_cal[-24 * 28:])                           # a rolling window of recent absolute errors
-cov_aci, cov_split, widths = [], [], []
-for D in days25:
-    hrs = err_te[D:D + pd.Timedelta(hours=23)]
-    q = float(np.quantile(scores, min(max(1 - a_t, 0), 1))) if a_t > 0 else np.inf
-    hit = (hrs <= q).mean()
-    cov_aci.append(hit)
-    cov_split.append((hrs <= qt_split).mean())
-    widths.append(q)
-    # at 18:00 on D+1's issue day, D's 24 errors are known: update
-    a_t = a_t + gamma * (alpha - (1 - hit))
-    scores = (scores + list(hrs.values))[-24 * 28:]
-cov_aci = pd.Series(cov_aci, index=days25)
-cov_split = pd.Series(cov_split, index=days25)
+
+
+def adaptive(gamma, window_days=28):
+    """Interval for day D set at 18:00 on D-1 from errors known then (up to 17:00 on D-1); gamma = 0 keeps the
+    level fixed and only rolls the window of recent errors."""
+    a_t = alpha
+    hit_h = pd.Series(np.nan, index=err_all.index)   # hit or miss of each 2025 hour, against its own day's interval
+    cov, wid = [], []
+    for D in days25:
+        known_end = D - pd.Timedelta(hours=7)          # 17:00 on D-1
+        if D > days25[0]:
+            last24 = hit_h[known_end - pd.Timedelta(hours=23):known_end].dropna()
+            if len(last24):
+                a_t = a_t + gamma * (alpha - (1 - last24.mean()))
+        sc = err_all[known_end - pd.Timedelta(days=window_days) + pd.Timedelta(hours=1):known_end].values
+        q = float(np.quantile(sc, min(max(1 - a_t, 0), 1))) if a_t > 0 else np.inf
+        hrs = err_te[D:D + pd.Timedelta(hours=23)]
+        h = (hrs <= q)
+        hit_h[hrs.index] = h.astype(float)
+        cov.append(h.mean())
+        wid.append(q)
+    return pd.Series(cov, index=days25), pd.Series(wid, index=days25)
+
+
+cov_aci, wid_aci = adaptive(0.02)
+cov_roll, wid_roll = adaptive(0.0)
+cov_split = pd.Series([(err_te[D:D + pd.Timedelta(hours=23)] <= qt_split).mean() for D in days25], index=days25)
+widths = list(wid_aci)
+print(f"  rolling 4-week window, fixed level: coverage {100*cov_roll.mean():.1f}%; by quarter "
+      f"{[round(100*v, 1) for v in cov_roll.groupby(days25.quarter).mean()]}")
+print(f"  ACI half-width: min {wid_aci.min():,.0f}, max {wid_aci.max():,.0f}, mean {wid_aci.mean():,.0f}")
+r28 = cov_aci.rolling(28).mean()
+print(f"  ACI 28-day rolling coverage: min {100*r28.min():.1f}% ({r28.idxmin():%d %b}), max {100*r28.max():.1f}% ({r28.idxmax():%d %b})")
+r28s = cov_split.rolling(28).mean()
+print(f"  split 28-day rolling coverage: min {100*r28s.min():.1f}% ({r28s.idxmin():%d %b}), max {100*r28s.max():.1f}% ({r28s.idxmax():%d %b})")
 print(f"  taxi series, 80% intervals in 2025: split conformal coverage {100*cov_split.mean():.1f}%, ACI {100*cov_aci.mean():.1f}%")
 print(f"  January 2025: split {100*cov_split['2025-01'].mean():.1f}%, ACI {100*cov_aci['2025-01'].mean():.1f}%")
 mq = pd.DataFrame({"split": cov_split, "aci": cov_aci}).groupby(days25.quarter).mean()
@@ -175,8 +196,9 @@ ax.plot(r30a.index, r30a, color=BLUE, lw=1.4, label="Adaptive conformal (ACI)")
 ax.axhline(80, color=ORANGE, ls=":", lw=1)
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
 ax.set_ylabel("Coverage of 80% interval, %\n(28-day rolling)")
+ax.set_ylim(40, 100)
 ax.legend(fontsize=9, loc="lower right")
-finish(fig, ax, "Adaptive intervals recover after the toll shifted taxi demand",
+finish(fig, ax, "Adaptive intervals average 80%; fixed ones fall short",
        "Taxi pickups per hour, LightGBM trained on 2022-23, intervals in 2025",
        os.path.join(IMG, "ch09_fig_03.png"))
 
@@ -238,7 +260,8 @@ for i, o in enumerate(pd.date_range("2025-01-01", "2025-12-01", freq="MS")):
 bm = T[te] - pm
 print(f"  taxi, refit monthly: MAE {mae(T[te], pm):,.0f}, bias {bm.mean():+.0f}/h; monthly bias:",
       bm.groupby(idx[te].month).mean().round(0).astype(int).tolist())
-cus = bias.cumsum()
+wb = bias.resample("W").mean()
+print(f"  weeks with positive bias: frozen {int((wb > 0).sum())} of {len(wb)}, refit monthly {int((bm.resample('W').mean() > 0).sum())}")
 fig, ax = new_fig()
 ax.plot(bias.resample("W").mean().index, bias.resample("W").mean(), color=GREY, lw=1.4, label="Fit once on 2022-24")
 ax.plot(bm.resample("W").mean().index, bm.resample("W").mean(), color=BLUE, lw=1.4, label="Refit monthly")
@@ -246,7 +269,7 @@ ax.axhline(0, color="black", lw=0.8)
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
 ax.set_ylabel("Weekly mean of actual − forecast,\ntaxi rides per hour")
 ax.legend(fontsize=9)
-finish(fig, ax, "A frozen taxi model ran short all year",
+finish(fig, ax, "A frozen taxi model ran short in most weeks of 2025",
        "LightGBM day-ahead forecasts of hourly taxi pickups, weekly bias, 2025",
        os.path.join(IMG, "ch09_fig_04.png"))
 print("\nfigures saved:", sorted(f for f in os.listdir(IMG) if f.startswith("ch09")))

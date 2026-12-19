@@ -19,6 +19,10 @@ COVID: taxi 7,664,760 (Feb 2019) -> 273,644 (Apr 2020), -96.4%; app 21,725,100 (
 taxi: Jan-Oct 2025 vs 2024 +18.4%; 2026 vs 2025 -5.8%
 app: Jan-Oct 2025 vs 2024 +1.1%; 2026 vs 2025 +5.6%
 rides: Jan-Oct 2025 vs 2024 +3.7%; 2026 vs 2025 +3.7%
+COVID from Feb 2020: taxi 6,698,227 -> 273,644 (-95.9%)
+taxi Feb-Oct: 2019 67.9M (248,537/day), 2026 34.6M (126,790/day)
+app Feb-Oct: 2019 190.8M (698,721/day), 2026 190.9M (699,434/day)
+taxi rides per day, change on the same month a year earlier (%): {'Oct 2024': 8.4, 'Nov 2024': 8.7, 'Dec 2024': 8.2, 'Jan 2025': 16.6, 'Feb 2025': 22.6, 'Mar 2025': 15.3, 'Apr 2025': 12.7, 'May 2025': 22.8, 'Jun 2025': 21.7, 'Jul 2025': 26.2, 'Aug 2025': 19.4, 'Sep 2025': 16.6, 'Oct 2025': 15.1, 'Nov 2025': 14.3, 'Dec 2025': 16.9}
 taxi share of rides, 31 days before vs after congestion pricing (2025-01-05): 0.147 -> 0.151
 
 == 3.3 Holidays and events ==
@@ -51,5 +55,7 @@ taxi share of rides, 31 days before vs after congestion pricing (2025-01-05): 0.
   borough shares: {'Bronx': 0.109, 'Brooklyn': 0.229, 'EWR': 0.0, 'Manhattan': 0.452, 'Queens': 0.197, 'Staten Island': 0.013, 'Unknown': 0.0}
   busiest zone LaGuardia Airport: 709 rides/h; zones 263
   taxi share of rides by borough: {'Bronx': 0.012, 'Brooklyn': 0.028, 'Manhattan': 0.319, 'Queens': 0.083}
+  Queens taxi pickups at the airports: {'JFK Airport': 0.431, 'LaGuardia Airport': 0.27}
+  taxi pickups per day, 15-30 Sep 2023: {'15': 118979, '16': 113802, '17': 96823, '18': 98765, '19': 106729, '20': 110884, '21': 44398, '22': 6916, '23': 7421, '24': 6348, '25': 93214, '26': 114863, '27': 121537, '28': 129988, '29': 106970, '30': 115055}
 
 figures saved: ['ch03_fig_01.png', 'ch03_fig_02.png', 'ch03_fig_03.png', 'ch03_fig_04.png']

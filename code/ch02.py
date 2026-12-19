@@ -52,7 +52,7 @@ for k in range(1, 9):
 best_k = min(kres, key=lambda k: kres[k][0])
 print(f"  best k on 2024: {best_k} (2025 MAE {kres[best_k][1]:,.0f})")
 med_k = pd.concat([y.shift(168 * i) for i in range(1, 5)], axis=1).median(axis=1)
-print(f"  median of last 4 weeks: 2025 MAE {mae(yt, med_k[te]):,.0f}")
+print(f"  median of last 4 weeks: 2025 MAE {mae(yt, med_k[te]):,.0f}; 2024 MAE {mae(y[val], med_k[val]):,.0f} (mean of 4: {kres[4][0]:,.0f})")
 
 fig, ax = new_fig()
 for (k, f), c in zip([("Same hour last week", seasonal_naive(y)), ("Mean of last 4 weeks", mean_of_weeks(y, 4)),
@@ -160,6 +160,7 @@ def croston(x, alpha=0.1, tsb=False, beta=0.1):
 
 res = {"zero": [], "mean of last 28 days": [], "Croston": [], "TSB": []}
 bias = {k: [] for k in res}
+rmse_ = {k: [] for k in res}
 for zid in sparse:
     s = td[zid]
     yy = s[d25].values
@@ -170,8 +171,9 @@ for zid in sparse:
     for k, f in fc.items():
         res[k].append(np.mean(np.abs(yy - f)))
         bias[k].append(np.mean(yy - f))
+        rmse_[k].append(np.sqrt(np.mean((yy - f) ** 2)))
 for k in res:
-    print(f"  {k:22s} mean MAE {np.mean(res[k]):.3f} pickups/day   mean bias {np.mean(bias[k]):+.3f}")
+    print(f"  {k:22s} mean MAE {np.mean(res[k]):.3f} pickups/day   mean bias {np.mean(bias[k]):+.3f}   mean RMSE {np.mean(rmse_[k]):.3f}")
 yy_all = td[sparse][d25]
 print(f"  average pickups per zone-day in these zones: {yy_all.values.mean():.3f}; median 0 share of zone-days {(yy_all.values == 0).mean():.2f}")
 ex = (zero_share[sparse] - 0.6).abs().idxmin()

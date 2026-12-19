@@ -19,7 +19,7 @@ Only zone-hours with at least one pickup are stored, so a missing row means zero
 
 **Frozen copy.** TLC revises records when bases submit trips late and publishes each month with about a two-month delay. This file is the version downloaded on the date above; `code/get_data.py --rebuild-counts` rebuilds it from the raw files (about 50 GB of downloads), and its totals can differ slightly.
 
-**Clock changes.** Hours are local time with no time-zone offset. On the spring change (for example 9 March 2025) the 02:00 hour does not exist and shows no trips; on the autumn change (2 November 2025) the 01:00 hour happens twice and both hours are counted together. Chapter 3 shows how to handle this.
+**Clock changes.** Hours are local time with no time-zone offset. On the spring change (for example 9 March 2025) the 02:00 hour does not exist and shows almost no trips (85 app trips in 2025, probably a recording quirk); on the autumn change (2 November 2025) the 01:00 hour happens twice and both hours are counted together. Chapter 3 shows how to handle this.
 
 ## taxi_zone_lookup.csv (shipped)
 
@@ -30,6 +30,6 @@ TLC zone lookup: `LocationID`, `Borough`, `Zone`, `service_zone`. Source: TLC, s
 Hourly weather at 40.78 N, 73.97 W (Central Park), local time, from Open-Meteo (open-meteo.com), CC BY 4.0:
 
 - `temperature_2m`, `precipitation`, `snowfall`: what the weather was (Historical Weather API, ERA5 reanalysis), from 2019.
-- `temperature_2m_previous_day1`, `precipitation_previous_day1`: the forecast issued the day before (Previous Runs API), from 2022. These are the weather inputs a forecaster has at 18:00 the day before.
+- `temperature_2m_previous_day1`, `precipitation_previous_day1`: the forecast made 24 hours before each hour (Previous Runs API); temperature from 2022, precipitation from 19 January 2024 (missing before). For target hours 00:00-17:00 these forecasts exist at 18:00 the day before; for 18:00-23:00 they are up to six hours fresher than a forecaster would have, a small approximation the book states.
 
 Open-Meteo's free API is for non-commercial use; the script makes two requests.

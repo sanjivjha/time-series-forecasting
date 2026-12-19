@@ -45,6 +45,8 @@ print(f"  hold-out (fit once on 2022-24): MAE {mae(yt, frozen):,.0f}")
 def rolling(freq, window_days=None, start="2022-01-01"):
     out = pd.Series(np.nan, index=idx[te])
     origins = pd.date_range("2025-01-01", "2025-12-31", freq=freq)
+    if origins[0] > pd.Timestamp("2025-01-01"):          # weekly origins fall on Mondays: add 1 January
+        origins = origins.insert(0, pd.Timestamp("2025-01-01"))
     for i, o in enumerate(origins):
         end = origins[i + 1] if i + 1 < len(origins) else pd.Timestamp("2026-01-01")
         cut = o - pd.Timedelta(hours=7)   # last hour known at 18:00 on the day before the first forecast day
@@ -87,12 +89,13 @@ finish(fig, ax, "A rolling-origin backtest replays the past one block at a time"
 fig, ax = new_fig()
 mm = pd.DataFrame({"Fit once on 2022-24": (yt - frozen), "Refit weekly": (yt - variants["expanding, refit weekly"])})
 mon = mm.groupby(mm.index.month).apply(lambda d: d.abs().mean())
+print("  MAE by month (hold-out, weekly):", [(int(a), int(b)) for a, b in mon.values])
 ax.plot(mon.index, mon["Fit once on 2022-24"], color=GREY, marker="o", label="Fit once on 2022-24")
 ax.plot(mon.index, mon["Refit weekly"], color=BLUE, marker="o", label="Refit weekly (expanding)")
 ax.set_xticks(range(1, 13), ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"])
 ax.set_ylabel("MAE, rides per hour")
 ax.legend()
-finish(fig, ax, "Weekly refits gain most in winter, least in summer",
+finish(fig, ax, "Refitting changes the error little, month by month",
        "LightGBM day-ahead forecasts of hourly NYC rides, MAE by month, 2025",
        os.path.join(IMG, "ch04_fig_02.png"))
 
@@ -104,10 +107,23 @@ cases = {}
 F_l24 = F.assign(lag24=y.shift(24))
 F_wx = issue_time_features(y, w, actual_weather=True)
 F_both = F_wx.assign(lag24=y.shift(24))
-for name, X in [("+ same hour yesterday", F_l24), ("+ actual weather instead of forecast", F_wx), ("both leaks", F_both)]:
+# honest version of the lag: same hour yesterday only for target hours 00-17 (known at 18:00 on D-1)
+F_l24h = F.assign(lag24=y.shift(24).where(idx.hour < 18))
+# actual weather only where a day-before forecast exists (rain forecasts start in January 2024)
+F_wxm = F_wx.copy()
+for c_act, c_fc in [("temp_fc", "temperature_2m_previous_day1"), ("rain_fc", "precipitation_previous_day1")]:
+    F_wxm[c_act] = F_wx[c_act].where(w[c_fc].reindex(idx).notna().values)
+print(f"  share of 2022-24 training rows with a rain forecast: {100*F.rain_fc[tr].notna().mean():.1f}%; "
+      f"first rain forecast {w['precipitation_previous_day1'].first_valid_index()}")
+for name, X in [("+ same hour yesterday", F_l24), ("+ same hour yesterday, only where known", F_l24h),
+                ("+ actual weather instead of forecast", F_wx),
+                ("+ actual weather, only where a forecast exists", F_wxm), ("both leaks", F_both)]:
     p = pd.Series(lgb.LGBMRegressor(**LGBM_PARAMS).fit(X[tr], y[tr]).predict(X[te]), index=idx[te])
     cases[name] = p
     print(f"  {name:40s} MAE {mae(yt, p):6,.0f}  ({100*(1-mae(yt,p)/honest):+.1f}% vs honest {honest:,.0f})")
+wr = w.dropna(subset=["precipitation_previous_day1"])
+wet = wr.precipitation > 0.1
+print(f"  rain: of {int(wet.sum()):,} hours with more than 0.1 mm since 2024, {100*(wr.precipitation_previous_day1[wet] <= 0.1).mean():.0f}% had a day-before forecast of 0.1 mm or less")
 m = w.dropna(subset=["temperature_2m_previous_day1"])
 print(f"  day-before temperature forecast error: MAE {float((m.temperature_2m-m.temperature_2m_previous_day1).abs().mean()):.2f} C over {len(m):,} hours")
 hh = pd.DataFrame({"honest": (yt - frozen).abs(), "leak": (yt - cases["+ same hour yesterday"]).abs()}).groupby(idx[te].hour).mean()
@@ -142,6 +158,7 @@ print("\n== 4.7 Diebold-Mariano ==")
 def dm_test(e1, e2, lag=7):
     """DM test on daily mean absolute errors with a Newey-West variance (lag in days)."""
     d = (e1.abs() - e2.abs()).groupby(e1.index.normalize()).mean()
+    d = d.dropna()
     n = len(d)
     dc = d - d.mean()
     gamma = [float((dc[k:] * dc.shift(k)[k:]).sum() / n) for k in range(lag + 1)]
@@ -154,7 +171,8 @@ sn = seasonal_naive(y)[te]
 m4 = mean_of_weeks(y, 4)[te]
 for a_name, a, b_name, b in [("same hour last week", sn, "LightGBM (hold-out)", frozen),
                              ("same hour last week", sn, "mean of 4 weeks", m4),
-                             ("LightGBM hold-out", frozen, "LightGBM weekly refit", variants["expanding, refit weekly"])]:
+                             ("LightGBM hold-out", frozen, "LightGBM weekly refit", variants["expanding, refit weekly"]),
+                             ("LightGBM monthly refit", variants["expanding, refit monthly"], "LightGBM weekly refit", variants["expanding, refit weekly"])]:
     md, st, pv, n = dm_test(yt - a, yt - b)
     print(f"  {a_name} vs {b_name}: mean daily MAE difference {md:+,.0f} rides/h, DM = {st:.2f}, p = {pv:.4f} (n = {n} days)")
 print("\nfigures saved:", sorted(f for f in os.listdir(IMG) if f.startswith("ch04")))

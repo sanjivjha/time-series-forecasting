@@ -24,7 +24,7 @@ TRAIN = (pd.Timestamp("2022-01-01"), pd.Timestamp("2024-12-31 23:00"))   # after
 TEST = (pd.Timestamp("2025-01-01"), pd.Timestamp("2025-12-31 23:00"))
 NEWEST = (pd.Timestamp("2026-01-01"), LAST_HOUR)   # drift period; clean test for models with earlier cutoffs
 
-# The forecast: issued at 18:00 on day D-1 for each hour of day D (7 to 30 hours ahead).
+# The forecast: issued at 18:00 on day D-1 for each hour of day D (6 to 29 hours ahead).
 ISSUE_HOUR = 18
 LAST_KNOWN_HOUR = ISSUE_HOUR - 1   # 17:00 on D-1 is the last complete hour at issue time
 

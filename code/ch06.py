@@ -116,7 +116,7 @@ ax.plot(range(24), hz_dir, color=BLUE, marker="o", ms=3, label="Direct (one mode
 ax.set_xticks(range(0, 24, 3), [f"{h:02d}:00\n{h+7} steps" for h in range(0, 24, 3)], fontsize=8)
 ax.set_xlabel("Target hour of day D, and steps after the last known hour")
 ax.set_ylabel("MAE, rides per hour")
-ax.legend(loc="upper left", fontsize=9)
+ax.legend(loc="lower right", fontsize=9)
 finish(fig, ax, "Running a one-hour model forward loses to a direct model",
        "Day-ahead forecasts of hourly NYC rides in 2025, MAE by target hour",
        os.path.join(IMG, "ch06_fig_01.png"))
@@ -265,14 +265,15 @@ top = rank.index[0]
 print(f"  busiest zone 2024: {zl.loc[top, 'Zone']} ({zl.loc[top, 'Borough']}), {zone_mean[top]:.0f} rides/h")
 
 fig, ax = new_fig()
-ax.scatter(L.mean2024, L.ratio, color=BLUE, s=24, zorder=3)
+Lp = L[L.mean2024 >= 1]
+ax.scatter(Lp.mean2024, Lp.ratio, color=BLUE, s=24, zorder=3)
 ax.axhline(1, color=GREY, lw=1, ls=":")
 ax.set_xscale("log")
 ax.set_xlabel("Zone's mean rides per hour in 2024 (log scale)")
 ax.set_ylabel("MAE global / MAE local")
-ax.text(L.mean2024.min(), 1, " below 1: the global model wins", va="bottom", fontsize=9, color=GREY)
+ax.text(Lp.mean2024.min(), 1, " below 1: the global model wins", va="bottom", fontsize=9, color=GREY)
 ax.set_ylim(0.85, 1.15)
-ax.text(L.mean2024.min(), 1.13, f" off the scale: zone 105, {L.mean2024.min():.2f} rides/h, ratio {L.ratio.iloc[-1]:.1f}", fontsize=8, color=GREY)
+ax.text(Lp.mean2024.min(), 1.13, f" not shown: zone 105, {L.mean2024.min():.2f} rides/h, ratio {L.ratio.iloc[-1]:.1f}", fontsize=8, color=GREY)
 finish(fig, ax, "A model per zone edges out one model for all, by a little",
        "Poisson LightGBM, 2025 MAE by zone for 20 zones spread across volume",
        os.path.join(IMG, "ch06_fig_02.png"))

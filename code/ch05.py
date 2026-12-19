@@ -176,6 +176,8 @@ for Kd, Kw, Ky in [(3, 3, 0), (6, 6, 0), (10, 10, 0), (10, 20, 0), (10, 20, 3), 
                   ([fourier(idx, 24 * 365.25, Ky, "y")] if Ky else []), axis=1)
     X["hol"] = hol_h
     X["level"] = level
+    X = X.loc[:, X.std() > 1e-9]                               # drop the all-zero sine at k = 12
+    X = X.loc[:, ~X.round(9).T.duplicated()]                   # weekly harmonic 7j equals daily harmonic j
     X = sm.add_constant(X)
     ok = trm & X.notna().all(axis=1).values
     ols = sm.OLS(y[ok], X[ok]).fit()
@@ -201,38 +203,50 @@ finish(fig, ax, "Harmonics help, but sine waves alone trail last week",
 print("\n== 5.4 SARIMAX ==")
 wd = pd.DataFrame({
     "temp_fc": w["temperature_2m_previous_day1"].resample("D").mean(),
-    "rain_fc": w["precipitation_previous_day1"].resample("D").sum(),
-    "temp": w["temperature_2m"].resample("D").mean(),
-    "rain": w["precipitation"].resample("D").sum(),
+    "rain_fc": w["precipitation_previous_day1"].resample("D").sum(min_count=1),   # NaN, not 0, before 2024
 })
 wd["cold_fc"] = np.maximum(10 - wd.temp_fc, 0)   # degrees below 10 C
 wd["heat_fc"] = np.maximum(wd.temp_fc - 24, 0)   # degrees above 24 C
-ex_cols = {"holiday only": ["hol"], "holiday + weather forecast": ["hol", "rain_fc", "cold_fc", "heat_fc"]}
 exog = pd.DataFrame({"hol": dhol}).join(wd)
-fc_ok = wd[["temp_fc", "rain_fc"]].notna().all(axis=1) & (wd.index >= "2022-01-01")
-sx_start = fc_ok[fc_ok].index[0] + pd.Timedelta(days=1)   # first full day with archived day-before forecasts
-gaps = int((~fc_ok[sx_start:"2025-12-31"]).sum())
-print(f"  SARIMAX window starts {sx_start.date()}; days with a missing forecast after that, carried forward: {gaps}")
+
+
+def first_full(cols):
+    ok = exog[cols].notna().all(axis=1) & (exog.index >= "2022-01-01")
+    return ok[ok].index[0] + pd.Timedelta(days=1)
+
+
+print(f"  temperature forecasts from {first_full(['temp_fc']).date()}, rain forecasts from {first_full(['rain_fc']).date()}")
+gaps = {c: int(exog[c][first_full([c]):"2025-12-31"].isna().sum()) for c in ["temp_fc", "rain_fc"]}
+print(f"  missing days after the start, carried forward: {gaps}")
 exog = exog.ffill()
-sx_fc = {}
-for name, cols in ex_cols.items():
+specs = [("holiday only", ["hol"], first_full(["temp_fc"])),
+         ("holiday + temperature", ["hol", "cold_fc", "heat_fc"], first_full(["temp_fc"])),
+         ("holiday + temperature (2024 window)", ["hol", "cold_fc", "heat_fc"], first_full(["rain_fc"])),
+         ("holiday + temperature + rain (2024 window)", ["hol", "rain_fc", "cold_fc", "heat_fc"], first_full(["rain_fc"]))]
+sx_fc, sx_par = {}, {}
+for name, cols, st in specs:
     X = exog[cols]
-    r = SARIMAX(d[sx_start:"2024-12-31"], exog=X.loc[sx_start:"2024-12-31"], order=(1, 0, 1), seasonal_order=(0, 1, 1, 7)).fit(disp=False)
-    fl = SARIMAX(d[sx_start:"2025-12-31"], exog=X.loc[sx_start:"2025-12-31"], order=(1, 0, 1),
+    r = SARIMAX(d[st:"2024-12-31"], exog=X.loc[st:"2024-12-31"], order=(1, 0, 1), seasonal_order=(0, 1, 1, 7)).fit(disp=False)
+    fl = SARIMAX(d[st:"2025-12-31"], exog=X.loc[st:"2025-12-31"], order=(1, 0, 1),
                  seasonal_order=(0, 1, 1, 7)).filter(r.params)
     pr = {D: float(fl.get_prediction(start=D - pd.Timedelta(days=1), end=D, dynamic=True).predicted_mean.iloc[-1]) for D in days25}
     sx_fc[name] = pd.Series(pr)
+    sx_par[name] = r.params
     coefs = ", ".join(f"{c}={r.params[c]:,.0f} (se {r.bse[c]:,.0f})" for c in cols)
-    print(f"  {name:28s} MAE {mae(d[days25], sx_fc[name]):,.0f} rides/day; {coefs}")
+    print(f"  {name:44s} from {st.date()}: MAE {mae(d[days25], sx_fc[name]):,.0f} rides/day; {coefs}")
+print(f"  holiday coefficient as share of an average 2025 day: {-sx_par['holiday only']['hol']/d[days25].mean():.3f}")
 print(f"  holidays: SARIMA {mae(d[days25][holmask], sar_d[holmask]):,.0f} -> with holiday dummy {mae(d[days25][holmask], sx_fc['holiday only'][holmask]):,.0f}")
 rainy = (wd.rain_fc[days25] >= 10)
-print(f"  days with >= 10 mm forecast rain in 2025: {int(rainy.sum())}; MAE there: holiday-only {mae(d[days25][rainy], sx_fc['holiday only'][rainy]):,.0f}, "
-      f"+weather {mae(d[days25][rainy], sx_fc['holiday + weather forecast'][rainy]):,.0f}")
+print(f"  days with >= 10 mm forecast rain in 2025: {int(rainy.sum())}; MAE there: temperature only (2024 window) "
+      f"{mae(d[days25][rainy], sx_fc['holiday + temperature (2024 window)'][rainy]):,.0f}, + rain {mae(d[days25][rainy], sx_fc['holiday + temperature + rain (2024 window)'][rainy]):,.0f}")
+xm = pd.Timestamp("2024-12-25")
+ref = np.median([d[xm - pd.Timedelta(days=7 * k)] for k in range(1, 5)])
+print(f"  Christmas 2024 (Wed): {d[xm]:,.0f} vs median of 4 prior Wednesdays {ref:,.0f} ({100*(d[xm]/ref-1):+.1f}%)")
 
 fig, ax = new_fig()
-names = ["Same day\nlast week", "ETS", "SARIMA", "SARIMAX\n+holiday", "SARIMAX\n+holiday\n+weather", "LightGBM\nhourly,\nsummed"]
+names = ["Same day\nlast week", "ETS", "SARIMA", "SARIMAX\n+holiday", "SARIMAX\n+holiday\n+temperature", "LightGBM\nhourly,\nsummed"]
 vals = [mae(d[days25], snaive_d), mae(d[days25], e), mae(d[days25], sar_d), mae(d[days25], sx_fc["holiday only"]),
-        mae(d[days25], sx_fc["holiday + weather forecast"]), mae(d[days25], gbm_d)]
+        mae(d[days25], sx_fc["holiday + temperature"]), mae(d[days25], gbm_d)]
 cols = [GREY, BLUE, BLUE, BLUE, BLUE, ORANGE]
 ax.bar(range(len(vals)), np.array(vals) / 1e3, color=cols)
 for i, v in enumerate(vals):
@@ -240,7 +254,7 @@ for i, v in enumerate(vals):
 ax.set_xticks(range(len(vals)), names, fontsize=8)
 ax.set_ylabel("2025 MAE, thousand rides per day")
 ax.grid(axis="x", visible=False)
-finish(fig, ax, "Weather helps the daily model more than a holiday flag",
+finish(fig, ax, "Temperature helps the daily model more than a holiday flag",
        "Daily NYC rides, forecasts issued at 18:00 on the day before, 2025",
        os.path.join(IMG, "ch05_fig_03.png"))
 

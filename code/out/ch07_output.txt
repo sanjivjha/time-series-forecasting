@@ -1,0 +1,22 @@
+== 7.2 Tokens ==
+  Chronos 2024: context mean 33,608; bin width 0.00733 in scaled units = 246 rides
+    04:00 rides 8,229 -> scaled 0.2449 -> token 2082 -> decoded 8,254
+    08:00 rides 51,391 -> scaled 1.5292 -> token 2257 -> decoded 51,372
+    18:00 rides 49,882 -> scaled 1.4842 -> token 2251 -> decoded 49,894
+  largest rounding error over the day: 119.0 rides
+  Chronos-3 style: context mean 32,237, sd 12,978; 08:00 -> standardized 1.476 -> arcsinh 1.181
+  a day of 24 hours is 1.5 patches of 16; 12 weeks of context = 126 patches; 30-hour forecast = 2 output patches
+  rides on 14 Oct 2025, 00:00-15:00 (first patch): [16211, 9415, 6173, 5226, 8229, 13618, 24269, 40946, 51391, 41644, 34112, 32713, 32099, 33672, 37160, 38723]
+
+== 7.7 A tiny foundation model ==
+  tiny model: 1,142,422 parameters; context 672 h = 28 patches of 24; 30 steps x 5 quantiles out
+  seed 0: trained 1200 steps x 128 synthetic series in 155 s (last loss 0.103); 2026 MAE 4,739, holidays 3,912, 10-90% coverage 80.3%
+  seed 1: trained 1200 steps x 128 synthetic series in 155 s (last loss 0.103); 2026 MAE 4,650, holidays 3,977, 10-90% coverage 77.4%
+  seed 2: trained 1200 steps x 128 synthetic series in 156 s (last loss 0.098); 2026 MAE 4,788, holidays 4,136, 10-90% coverage 81.9%
+  tiny model over 3 seeds: MAE 4,725 (range 4,650-4,788)
+  same model, synthetic data without weekly cycles (seed 0): MAE 8,293
+  seasonal naive on the same hours: MAE 3,029, holidays 5,225
+  Chronos-3 Tiny: 303 forecasts in 10.4 s; MAE 2,143, holidays 4,309, 10-90% coverage 88.6%
+  Chronos-3 Tiny parameters counted: 24,742,254
+
+figures saved: ['ch07_fig_01.png', 'ch07_fig_02.png', 'ch07_fig_03.png']

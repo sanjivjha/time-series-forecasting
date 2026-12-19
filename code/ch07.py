@@ -68,11 +68,11 @@ finish(fig, axs[0], "One day of rides, three ways a model can read it",
 
 # ---------- 7.3 architecture sketch
 fig, ax = new_fig(h=3.8)
-ax.set_xlim(0, 10)
+ax.set_xlim(0, 10.4)
 ax.set_ylim(0, 4)
 ax.axis("off")
 boxes = [(0.2, "12 weeks of\nhourly rides", LIGHT), (1.9, "scale,\narcsinh", LIGHT), (3.6, "patches of 16\n→ vectors", BLUE),
-         (5.3, "transformer\nencoder", BLUE), (7.0, "quantile head\n(all steps at once)", ORANGE), (8.7, "forecast\nq0.001…q0.999", LIGHT)]
+         (5.3, "transformer\nencoder", BLUE), (7.0, "quantile\nhead", ORANGE), (8.7, "quantiles\n0.001 to 0.999", LIGHT)]
 for x, label, c in boxes:
     ax.add_patch(FancyBboxPatch((x, 1.4), 1.3, 1.2, boxstyle="round,pad=0.05", fc=c, ec=GREY, alpha=0.9))
     ax.text(x + 0.65, 2.0, label, ha="center", va="center", fontsize=8.5, color="black" if c == LIGHT else "white")
@@ -83,6 +83,7 @@ ax.add_patch(FancyBboxPatch((3.6, 0.1), 1.3, 0.8, boxstyle="round,pad=0.05", fc=
 ax.text(4.25, 0.5, "covariates,\ntext statements", ha="center", va="center", fontsize=8, color=GREY)
 ax.annotate("", xy=(5.3, 1.6), xytext=(4.95, 0.6), arrowprops=dict(arrowstyle="->", color=GREY, ls="--"))
 ax.text(5.95, 3.0, "attention across time\nand across series in a group", ha="center", fontsize=8, color=GREY)
+ax.text(7.65, 1.15, "all steps\nin one pass", ha="center", va="top", fontsize=8, color=GREY)
 finish(fig, ax, "A forecasting transformer reads patches and writes quantiles",
        "The path from history to forecast in an encoder-only model such as Chronos-3",
        os.path.join(IMG, "ch07_fig_02.png"))
@@ -183,7 +184,7 @@ days = pd.date_range("2026-01-02", "2026-10-31", freq="D")
 pos = {t: i for i, t in enumerate(idx)}
 ends = np.array([pos[D - pd.Timedelta(days=1) + pd.Timedelta(hours=LAST_KNOWN_HOUR)] for D in days])
 X = torch.tensor(np.stack([y.values[e - CTX + 1:e + 1] for e in ends]), dtype=torch.float32)
-tgt_idx = np.concatenate([idx[e + 7:e + 31] for e in ends])
+tgt_idx = pd.DatetimeIndex(np.concatenate([idx[e + 7:e + 31] for e in ends]))
 yt = y[tgt_idx]
 holm = np.array([d in hol for d in tgt_idx.date])
 
@@ -223,7 +224,7 @@ cdf = pd.concat([pd.DataFrame({"id": str(D.date()), "timestamp": idx[e - ctx_len
                  for D, e in zip(days, ends)])
 pipe = Chronos3Pipeline.from_pretrained("amazon/chronos-3-tiny", device_map="cpu")
 t0 = time.time()
-pr = pipe.predict_df(cdf, prediction_length=30, quantile_levels=[0.1, 0.5, 0.9], id_column="id",
+pr = pipe.predict_df(cdf, prediction_length=30, quantile_levels=[0.1, 0.5, 0.9], id_column="id", cross_learning=False,
                      timestamp_column="timestamp", target="target")
 csecs = time.time() - t0
 pr["timestamp"] = pd.to_datetime(pr["timestamp"])
@@ -240,11 +241,11 @@ vals = [mae(yt, sn), mae(yt, p_nw), np.mean(maes), mae(yt, c3)]
 ax.bar(range(4), vals, color=[GREY, LIGHT, BLUE, ORANGE])
 ax.errorbar(2, np.mean(maes), yerr=[[np.mean(maes) - min(maes)], [max(maes) - np.mean(maes)]], color="black", capsize=4)
 for i, v in enumerate(vals):
-    ax.text(i, v, f"{v:,.0f}", ha="center", va="bottom", fontsize=9)
+    ax.text(i, v + (max(maes) - np.mean(maes) if i == 2 else 0) + 60, f"{v:,.0f}", ha="center", va="bottom", fontsize=9)
 ax.set_xticks(range(4), names, fontsize=9)
 ax.set_ylabel("MAE, rides per hour")
 ax.grid(axis="x", visible=False)
-finish(fig, ax, "Trained on no real data, a tiny model still beats last week",
+finish(fig, ax, "Weekly cycles in the synthetic data cut the error by 43%",
        "Zero-shot day-ahead forecasts of hourly NYC rides, 2 Jan - 31 Oct 2026",
        os.path.join(IMG, "ch07_fig_03.png"))
 print("\nfigures saved:", sorted(f for f in os.listdir(IMG) if f.startswith("ch07")))

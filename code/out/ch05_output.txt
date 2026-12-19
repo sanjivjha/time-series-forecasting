@@ -11,7 +11,7 @@
   ETS(A,N,A)   2-day-ahead, parameters fixed from 2022-24: MAE 40,178 rides/day
   ETS(A,Ad,A)  2-day-ahead, parameters fixed from 2022-24: MAE 40,160 rides/day
   ETS(M,N,M)   2-day-ahead, parameters fixed from 2022-24: MAE 37,436 rides/day
-  ETS rolling took 18 s
+  ETS rolling took 17 s
   ETS(M,N,M): holidays MAE 61,152, other days 36,490
   LightGBM:      holidays MAE 24,633, other days 24,687
   ETS(A,N,A) alpha = 0.666, gamma = 0.079
@@ -28,18 +28,23 @@
 == 5.3 Fourier terms ==
   daily K= 3, weekly K= 3, yearly K=0:  14 regressors, 2025 MAE 5,323 rides/h
   daily K= 6, weekly K= 6, yearly K=0:  26 regressors, 2025 MAE 4,750 rides/h
-  daily K=10, weekly K=10, yearly K=0:  42 regressors, 2025 MAE 4,346 rides/h
-  daily K=10, weekly K=20, yearly K=0:  62 regressors, 2025 MAE 3,184 rides/h
-  daily K=10, weekly K=20, yearly K=3:  68 regressors, 2025 MAE 3,195 rides/h
-  daily K=12, weekly K=40, yearly K=3: 112 regressors, 2025 MAE 3,065 rides/h
+  daily K=10, weekly K=10, yearly K=0:  40 regressors, 2025 MAE 4,346 rides/h
+  daily K=10, weekly K=20, yearly K=0:  58 regressors, 2025 MAE 3,184 rides/h
+  daily K=10, weekly K=20, yearly K=3:  64 regressors, 2025 MAE 3,195 rides/h
+  daily K=12, weekly K=40, yearly K=3: 101 regressors, 2025 MAE 3,065 rides/h
   dummy check: one dummy per hour of week would need 167 regressors
 
 == 5.4 SARIMAX ==
-  SARIMAX window starts 2022-01-02; days with a missing forecast after that, carried forward: 20
-  holiday only                 MAE 36,591 rides/day; hol=-50,893 (se 5,645)
-  holiday + weather forecast   MAE 34,173 rides/day; hol=-49,828 (se 5,598), rain_fc=1,237 (se 174), cold_fc=1,513 (se 616), heat_fc=5,749 (se 3,898)
+  temperature forecasts from 2022-01-02, rain forecasts from 2024-01-20
+  missing days after the start, carried forward: {'temp_fc': 20, 'rain_fc': 0}
+  holiday only                                 from 2022-01-02: MAE 36,591 rides/day; hol=-50,893 (se 5,645)
+  holiday + temperature                        from 2022-01-02: MAE 35,116 rides/day; hol=-49,924 (se 5,580), cold_fc=1,291 (se 624), heat_fc=5,515 (se 4,151)
+  holiday + temperature (2024 window)          from 2024-01-20: MAE 36,361 rides/day; hol=-68,279 (se 8,738), cold_fc=1,167 (se 899), heat_fc=8,038 (se 6,207)
+  holiday + temperature + rain (2024 window)   from 2024-01-20: MAE 34,958 rides/day; hol=-68,746 (se 8,737), rain_fc=1,285 (se 170), cold_fc=1,843 (se 838), heat_fc=9,186 (se 5,698)
+  holiday coefficient as share of an average 2025 day: 0.063
   holidays: SARIMA 58,319 -> with holiday dummy 63,139
-  days with >= 10 mm forecast rain in 2025: 25; MAE there: holiday-only 50,834, +weather 47,736
+  days with >= 10 mm forecast rain in 2025: 25; MAE there: temperature only (2024 window) 55,950, + rain 46,768
+  Christmas 2024 (Wed): 562,270 vs median of 4 prior Wednesdays 822,294 (-31.6%)
 
 == 5.5 Intervention ==
   taxi: step at 5 Jan 2025 = +13,459 rides/day (95% CI -3,792 to +30,710); +10.9% of the Oct-Dec 2024 mean (122,944)

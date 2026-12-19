@@ -1,0 +1,55 @@
+== 9.1 Quantiles ==
+  12 LightGBM quantile models; hours with crossing quantiles before sorting: 96.0%
+  median model MAE 1,810; squared-error model MAE 1,833
+  tau 0.1: pinball loss 439.4; share of hours below the quantile 18.0%
+  tau 0.5: pinball loss 905.1; share of hours below the quantile 48.3%
+  tau 0.9: pinball loss 539.3; share of hours below the quantile 82.4%
+  worked hour 2025-10-14 18:00:00: actual 49,882; q0.1 47,838, q0.5 48,607, q0.9 49,459
+    pinball at tau 0.1: 204.4
+    pinball at tau 0.5: 637.7
+    pinball at tau 0.9: 380.5
+
+== 9.2 Newsvendor (teaching values: a lost ride costs $6, an idle driver-slot $2) ==
+  staff to the mean forecast (squared error)   : cost $66.09M in 2025 (+16.7% vs the 0.75 quantile)
+  staff to the median forecast                 : cost $66.63M in 2025 (+17.6% vs the 0.75 quantile)
+  staff to the 0.75 quantile                   : cost $56.64M in 2025 (+0.0% vs the 0.75 quantile)
+  newsvendor level tau* = 6.0/(6.0+2.0) = 0.75
+  cost by quantile level ($M): {0.05: 159.02, 0.1: 124.35, 0.2: 98.68, 0.3: 82.93, 0.4: 73.37, 0.5: 66.63, 0.6: 61.14, 0.7: 57.94, 0.75: 56.64, 0.8: 56.19, 0.9: 60.28, 0.95: 70.71}
+
+== 9.3-9.4 CRPS and calibration ==
+  CRPS (approx., 12 quantiles): LightGBM quantiles 1,353; seasonal naive + 2024 residual quantiles 2,214
+  for reference, MAE of the medians: 1,810 and 2,828
+  reliability, nominal -> observed share below: {0.05: 0.114, 0.1: 0.18, 0.2: 0.269, 0.3: 0.348, 0.4: 0.417, 0.5: 0.483, 0.6: 0.556, 0.7: 0.626, 0.75: 0.682, 0.8: 0.737, 0.9: 0.824, 0.95: 0.894}
+  seasonal naive + residuals: {0.05: 0.048, 0.1: 0.097, 0.2: 0.2, 0.3: 0.297, 0.4: 0.39, 0.5: 0.477, 0.6: 0.584, 0.7: 0.693, 0.75: 0.747, 0.8: 0.8, 0.9: 0.907, 0.95: 0.955}
+  PIT bin counts (below q0.05 ... above q0.95): [1000, 577, 776, 694, 606, 577, 644, 609, 492, 483, 764, 608, 930]
+  mean width of the 10-90% band: LightGBM 4,193; seasonal naive + residuals 8,461
+
+== 9.5 Conformal ==
+  split conformal 80%: half-width 2,996 rides/h; 2025 coverage 77.2%
+  coverage by hour: lowest 51.5% at 08:00, highest 94.8% at 04:00
+  per-hour conformal: coverage 77.1%; by hour 69.0% to 81.6%; mean half-width 2,968
+  rolling 4-week window, fixed level: coverage 79.4%; by quarter [80.3, 79.1, 76.3, 81.8]
+  ACI half-width: min 505, max 1,961, mean 1,027
+  ACI 28-day rolling coverage: min 62.6% (21 Sep), max 93.3% (19 Oct)
+  split 28-day rolling coverage: min 53.7% (28 Sep), max 86.8% (28 Aug)
+  taxi series, 80% intervals in 2025: split conformal coverage 70.9%, ACI 80.0%
+  January 2025: split 69.9%, ACI 79.3%
+  by quarter (split, ACI): [(np.float64(72.2), np.float64(80.2)), (np.float64(69.3), np.float64(79.9)), (np.float64(71.8), np.float64(76.9)), (np.float64(70.5), np.float64(82.9))]
+  ACI half-width: start 946, end 1,052; split 701 rides/h
+
+== 9.6 Reconciliation ==
+  boroughs: ['Bronx', 'Brooklyn', 'EWR', 'Manhattan', 'Queens', 'Staten Island', 'Unknown'] ; share of 2025 rides: {'Bronx': 0.109, 'Brooklyn': 0.229, 'EWR': 0.0, 'Manhattan': 0.452, 'Queens': 0.197, 'Staten Island': 0.013, 'Unknown': 0.0}
+  base forecasts: city forecast minus sum of borough forecasts, mean absolute gap 969 rides/h
+                      City  Bronx  Brooklyn  EWR  Manhattan  Queens  Staten Island  Unknown
+base (independent)  2153.0  297.0     651.0  1.0     1068.0   462.0           39.0     11.0
+bottom-up           1984.0  297.0     651.0  1.0     1068.0   462.0           39.0     11.0
+MinT (shrink)       1978.0  296.0     653.0  1.0     1069.0   462.0           39.0     11.0
+
+== 9.7 Drift ==
+  taxi, fit on 2022-24: 2025 MAE 519, bias (actual - forecast) +186/h, seasonal naive MAE 727
+  monthly bias: [236, 121, 245, 65, 357, 315, 193, 159, 262, 130, 46, 100]
+  months with positive bias: 12 of 12
+  taxi, refit monthly: MAE 490, bias +118/h; monthly bias: [220, 45, 214, 51, 117, 154, 82, 76, 250, 54, -20, 159]
+  weeks with positive bias: frozen 42 of 53, refit monthly 37
+
+figures saved: ['ch09_fig_01.png', 'ch09_fig_02.png', 'ch09_fig_03.png', 'ch09_fig_04.png']

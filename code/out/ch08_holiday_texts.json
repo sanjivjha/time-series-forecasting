@@ -1,0 +1,215 @@
+{
+ "freq": "h",
+ "prediction_length": 30,
+ "text_version": 1,
+ "items": {
+  "2026-01-19": {
+   "cutoff": "2026-01-18T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 0% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      47547.87739215736
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-02-12": {
+   "cutoff": "2026-02-11T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 2% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      51194.125031148054
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-02-15": {
+   "cutoff": "2026-02-14T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 3% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      56057.3815594248
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-02-16": {
+   "cutoff": "2026-02-15T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 2% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      45073.506745705374
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-05-25": {
+   "cutoff": "2026-05-24T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary negative level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 11% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      36214.98407432343
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-06-19": {
+   "cutoff": "2026-06-18T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary negative level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 5% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      50887.470400186656
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-07-04": {
+   "cutoff": "2026-07-03T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary negative level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 21% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      41571.873548450916
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-09-07": {
+   "cutoff": "2026-09-06T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary negative level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 1% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      43850.0132618568
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-10-12": {
+   "cutoff": "2026-10-11T17:00:00",
+   "statements": [
+    {
+     "sentence": "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 2% of its recent level.",
+     "type": "level_shift",
+     "variate": "target",
+     "episodes": [
+      [
+       6,
+       29
+      ]
+     ],
+     "period_steps": null,
+     "lows": [],
+     "value_hints": [
+      56250.87736419237
+     ],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  }
+ },
+ "failures": {}
+}

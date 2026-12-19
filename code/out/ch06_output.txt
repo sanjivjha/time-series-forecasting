@@ -11,6 +11,7 @@
   recursive one-hour model run 30 steps from 17:00: MAE 1,957  (3 s)
   (the same one-hour model scored on true lags, i.e. 1 hour ahead: MAE 1,005)
   recursive MAE at horizons 1, 6, 12, 24, 30 h: ['1,279', '2,464', '794', '2,102', '2,847']
+  recursive worse than direct in 19 of 24 target hours; mean gap +124; gap at 00:00 +364, at 23:00 +692
 
 == 6.5 Importance ==
   gain share: {'lag168': 0.679, 'lag336': 0.231, 'doy': 0.023, 'last_known': 0.021, 'hour': 0.016, 'temp_fc': 0.008, 'lag_d2': 0.007, 'dow': 0.006, 'hol': 0.005, 'rain_fc': 0.002}
@@ -22,28 +23,28 @@
   refit without temp_fc   : MAE 1,844 (+11)
 
 == 6.6 Tuning ==
- num_leaves  min_child  lr  val2024  test2025
-          7         20 0.0   2237.0    2171.0
-          7         20 0.0   2108.0    1934.0
-          7        200 0.0   2267.0    2178.0
-          7        200 0.0   2146.0    1982.0
-         31         20 0.0   2007.0    1884.0
-         31         20 0.0   2029.0    1856.0
-         31        200 0.0   2079.0    1933.0
-         31        200 0.0   2082.0    1898.0
-        127         20 0.0   1977.0    1800.0
-        127         20 0.0   2087.0    1884.0
-        127        200 0.0   2076.0    1915.0
-        127        200 0.0   2119.0    1953.0
+ num_leaves  min_child   lr  val2024  test2025
+          7         20 0.02   2237.0    2171.0
+          7         20 0.10   2108.0    1934.0
+          7        200 0.02   2267.0    2178.0
+          7        200 0.10   2146.0    1982.0
+         31         20 0.02   2007.0    1884.0
+         31         20 0.10   2029.0    1856.0
+         31        200 0.02   2079.0    1933.0
+         31        200 0.10   2082.0    1898.0
+        127         20 0.02   1977.0    1800.0
+        127         20 0.10   2087.0    1884.0
+        127        200 0.02   2076.0    1915.0
+        127        200 0.10   2119.0    1953.0
   chosen on 2024 validation: leaves 127, min_child 20, lr 0.02 -> 2025 MAE 1,800
   best if you peek at 2025:  leaves 127, min_child 20, lr 0.02 -> 2025 MAE 1,800
   spread of 2025 MAE over the grid: 1,800 to 2,178
 
 == 6.3-6.4 Zones ==
   zone rows: train 2024 2,310,192, test 2025 2,303,880; features built in 1 s
-  global regression: zone MAE 15.98, sparse-zone MAE 1.540, negative forecasts 1.2%, summed-to-city MAE 1,919 (41 s)
-  global poisson   : zone MAE 15.90, sparse-zone MAE 1.131, negative forecasts 0.0%, summed-to-city MAE 1,937 (68 s)
-  global tweedie   : zone MAE 15.78, sparse-zone MAE 1.099, negative forecasts 0.0%, summed-to-city MAE 1,932 (69 s)
+  global regression: zone MAE 15.98, sparse-zone MAE 1.540, negative forecasts 1.2%, summed-to-city MAE 1,919 (42 s)
+  global poisson   : zone MAE 15.90, sparse-zone MAE 1.131, negative forecasts 0.0%, summed-to-city MAE 1,937 (64 s)
+  global tweedie   : zone MAE 15.78, sparse-zone MAE 1.099, negative forecasts 0.0%, summed-to-city MAE 1,932 (67 s)
   zones with mean < 5 rides/h in 2024: 17
   seasonal naive by zone: zone MAE 21.70
   20 zones, local Poisson models fitted in 8 s
@@ -69,3 +70,6 @@
    31  11.680000    4.41   4.13   1.07
   265   3.870000    1.88   1.88   1.00
   105   0.010000    0.04   0.01   6.33
+  busiest zone 2024: JFK Airport (Queens), 720 rides/h
+
+figures saved: ['ch06_fig_01.png', 'ch06_fig_02.png', 'ch06_fig_03.png']

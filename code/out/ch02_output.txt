@@ -14,7 +14,7 @@
     k=7: 2024 MAE  2,486   2025 MAE  2,626
     k=8: 2024 MAE  2,507   2025 MAE  2,645
   best k on 2024: 7 (2025 MAE 2,626)
-  median of last 4 weeks: 2025 MAE 2,554
+  median of last 4 weeks: 2025 MAE 2,554; 2024 MAE 2,463 (mean of 4: 2,570)
 
 == 2.2 Metrics by hand ==
   hour   actual  forecast(last week)  error  |error|  error^2  |error|/actual
@@ -39,10 +39,10 @@
 == 2.4 Sparse demand ==
   taxi zone-hours with no pickup in 2025: 0.370; zones empty in >90% of hours: 31
   taxi pickups per day, 2025: zones with 50-95% zero days: 16
-  zero                   mean MAE 0.378 pickups/day   mean bias +0.378
-  mean of last 28 days   mean MAE 0.462 pickups/day   mean bias +0.010
-  Croston                mean MAE 0.465 pickups/day   mean bias +0.009
-  TSB                    mean MAE 0.463 pickups/day   mean bias +0.007
+  zero                   mean MAE 0.378 pickups/day   mean bias +0.378   mean RMSE 0.770
+  mean of last 28 days   mean MAE 0.462 pickups/day   mean bias +0.010   mean RMSE 0.655
+  Croston                mean MAE 0.465 pickups/day   mean bias +0.009   mean RMSE 0.653
+  TSB                    mean MAE 0.463 pickups/day   mean bias +0.007   mean RMSE 0.656
   average pickups per zone-day in these zones: 0.378; median 0 share of zone-days 0.74
   example zone 206: Saint George/New Brighton (Staten Island), zero days in 2025 62%, 2025 total 194 pickups
 

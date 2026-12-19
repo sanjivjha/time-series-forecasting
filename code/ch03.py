@@ -63,6 +63,15 @@ print(f"COVID: taxi {m.loc['2019-02-01','taxi']:,} (Feb 2019) -> {m.loc['2020-04
 def jan_oct(col, yv): return city[col][(city.index.year == yv) & (city.index.month <= 10)].sum()
 for col in ["taxi", "app", "rides"]:
     print(f"{col}: Jan-Oct 2025 vs 2024 {100*(jan_oct(col,2025)/jan_oct(col,2024)-1):+.1f}%; 2026 vs 2025 {100*(jan_oct(col,2026)/jan_oct(col,2025)-1):+.1f}%")
+print(f"COVID from Feb 2020: taxi {m.loc['2020-02-01','taxi']:,} -> {m.loc['2020-04-01','taxi']:,} ({100*(m.loc['2020-04-01','taxi']/m.loc['2020-02-01','taxi']-1):.1f}%)")
+dpd = city[["taxi", "app"]].resample("D").sum()
+for col in ["taxi", "app"]:
+    a19 = dpd[col]["2019-02-01":"2019-10-31"]; a26 = dpd[col]["2026-02-01":"2026-10-31"]
+    print(f"{col} Feb-Oct: 2019 {a19.sum()/1e6:.1f}M ({a19.mean():,.0f}/day), 2026 {a26.sum()/1e6:.1f}M ({a26.mean():,.0f}/day)")
+mt = dpd.taxi.resample("MS").mean()
+yoy = (mt / mt.shift(12) - 1) * 100
+print("taxi rides per day, change on the same month a year earlier (%):",
+      {f"{t:%b %Y}": round(v, 1) for t, v in yoy["2024-10-01":"2025-12-01"].items()})
 pre = city.loc["2024-12-05":"2025-01-04"]
 post = city.loc["2025-01-05":"2025-02-04"]
 print(f"taxi share of rides, 31 days before vs after congestion pricing ({CONGESTION_PRICING.date()}): "
@@ -158,4 +167,8 @@ print(f"  busiest zone {zones.Zone[tot.idxmax()]}: {tot.max()/8760:,.0f} rides/h
 bt = z25.assign(b=z25.zone.map(zones.Borough))
 tb = bt[bt.b.isin(["Manhattan", "Brooklyn", "Queens", "Bronx"])].groupby(["b", "zone"]).agg(taxi=("taxi", "sum"), r=("r", "sum")).groupby("b").sum()
 print("  taxi share of rides by borough:", (tb.taxi / tb.r).round(3).to_dict())
+qt = bt[(bt.b == "Queens")].groupby("zone").taxi.sum()
+print("  Queens taxi pickups at the airports:", {zones.Zone[z]: round(float(qt[z] / qt.sum()), 3) for z in (132, 138)})
+td = city.taxi.resample("D").sum()["2023-09-15":"2023-09-30"]
+print("  taxi pickups per day, 15-30 Sep 2023:", {f"{t:%d}": int(v) for t, v in td.items()})
 print("\nfigures saved:", sorted(f for f in os.listdir(IMG) if f.startswith("ch03")))

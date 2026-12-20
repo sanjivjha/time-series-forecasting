@@ -4,9 +4,9 @@ hours 7,272, mean 34,299
   LightGBM        MAE 2,057  holidays 2,628  other 2,038
 
 == 8.1 Sizes, 12 weeks of context, 303 forecasts, 2 CPU threads, cross_learning=False ==
-  Chronos-3 tiny (25M parameters counted)      MAE  2,143  holidays  4,309  other  2,070  10-90% coverage  88.6%  (9.9 s)
-  Chronos-3 mini (46M parameters counted)      MAE  2,060  holidays  4,262  other  1,985  10-90% coverage  88.4%  (22.5 s)
-  Chronos-3 small (156M parameters counted)    MAE  1,956  holidays  4,126  other  1,882  10-90% coverage  87.5%  (89.9 s)
+  Chronos-3 tiny (25M parameters counted)      MAE  2,143  holidays  4,309  other  2,070  10-90% coverage  88.6%  (13.1 s)
+  Chronos-3 mini (46M parameters counted)      MAE  2,060  holidays  4,262  other  1,985  10-90% coverage  88.4%  (15.8 s)
+  Chronos-3 small (156M parameters counted)    MAE  1,956  holidays  4,126  other  1,882  10-90% coverage  87.5%  (67.5 s)
   MAPE: LightGBM 12.1%, Chronos-3 small 12.6%
 
 == 8.2 By hour and by holiday ==
@@ -25,15 +25,15 @@ hours 7,272, mean 34,299
 2026-10-12                         Columbus Day 679142.0            8.5        11.5             5.1
 
 == 8.1b Context length (Chronos-3 tiny) ==
-  tiny, 4 weeks of context                     MAE  2,210  holidays  4,464  other  2,133  10-90% coverage  88.7%  (15.3 s)
-  tiny, 53 weeks of context                    MAE  1,989  holidays  4,117  other  1,917  10-90% coverage  89.8%  (55.2 s)
+  tiny, 4 weeks of context                     MAE  2,210  holidays  4,464  other  2,133  10-90% coverage  88.7%  (11.7 s)
+  tiny, 53 weeks of context                    MAE  1,989  holidays  4,117  other  1,917  10-90% coverage  89.8%  (48.8 s)
 
 == 8.3 The calendar, on the 10 holiday days (Chronos-3 small) ==
   LightGBM on these days: MAE 2,628
   small, no calendar, 12 weeks                 MAE  4,126  holidays  4,126  other    nan  10-90% coverage  60.8%  (2.2 s)
-  small, no calendar, 53 weeks                 MAE  3,542  holidays  3,542  other    nan  10-90% coverage  67.9%  (12.0 s)
-  small, holiday + temp covariates, 12 weeks   MAE  4,392  holidays  4,392  other    nan  10-90% coverage  63.7%  (9.9 s)
-  small, holiday + temp covariates, 53 weeks   MAE  3,109  holidays  3,109  other    nan  10-90% coverage  72.1%  (53.0 s)
+  small, no calendar, 53 weeks                 MAE  3,542  holidays  3,542  other    nan  10-90% coverage  67.9%  (9.5 s)
+  small, holiday + temp covariates, 12 weeks   MAE  4,392  holidays  4,392  other    nan  10-90% coverage  63.7%  (8.2 s)
+  small, holiday + temp covariates, 53 weeks   MAE  3,109  holidays  3,109  other    nan  10-90% coverage  72.1%  (41.9 s)
   2026-01-19 Martin Luther King Jr. Day: a year earlier (2025-01-20) +0.3% -> "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 0% of its recent level."
   2026-02-12 Lincoln's Birthday: a year earlier (2025-02-12) +2.6% -> "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 2% of its recent level."
   2026-02-15 Susan B. Anthony Day: a year earlier (2025-02-15) +4.2% -> "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 3% of its recent level."
@@ -44,9 +44,9 @@ hours 7,272, mean 34,299
   2026-09-07 Labor Day: a year earlier (2025-09-01) -1.0% -> "a temporary negative level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 1% of its recent level."
   2026-10-12 Columbus Day: a year earlier (2025-10-13) +1.8% -> "a temporary positive level shift, occurring at 6 steps into the forecast window, returning to the previous baseline 30 steps into the forecast window, with a height about 2% of its recent level."
   statements for 9 of 10 holidays (the others had no same-named holiday a year earlier)
-  small, no text (same days, same settings as with text) MAE  4,142  holidays  4,142  other    nan  10-90% coverage  60.2%  (1.0 s)
-  small, with one text statement per holiday   MAE  4,687  holidays  4,687  other    nan  10-90% coverage  55.6%  (9.4 s)
-  small, same statements without level hints   MAE  4,687  holidays  4,687  other    nan  10-90% coverage  55.6%  (7.0 s)
+  small, no text (same days, same settings as with text) MAE  4,142  holidays  4,142  other    nan  10-90% coverage  60.2%  (0.9 s)
+  small, with one text statement per holiday   MAE  4,687  holidays  4,687  other    nan  10-90% coverage  55.6%  (7.8 s)
+  small, same statements without level hints   MAE  4,687  holidays  4,687  other    nan  10-90% coverage  55.6%  (6.3 s)
     2026-01-19 hint 47,548/h; day mean actual 29,513; no text 733,171, text 835,912, text without hint 835,912
     2026-02-12 hint 51,194/h; day mean actual 37,484; no text 877,039, text 951,942, text without hint 951,942
     2026-02-15 hint 56,057/h; day mean actual 34,724; no text 827,067, text 923,888, text without hint 923,888
@@ -66,7 +66,7 @@ hours 7,272, mean 34,299
     2026-07-04 Independence Day         actual   749,024  no text   852,340  text   716,980  LightGBM   842,248
     2026-09-07 Labor Day                actual   682,661  no text   662,937  text   639,909  LightGBM   671,096
     2026-10-12 Columbus Day             actual   679,142  no text   761,621  text   810,831  LightGBM   737,200
-  small, text only where last year's effect >= 5% (3 days) MAE  3,647  holidays  3,647  other    nan  10-90% coverage  74.1%  (3.9 s)
+  small, text only where last year's effect >= 5% (3 days) MAE  3,647  holidays  3,647  other    nan  10-90% coverage  74.1%  (3.7 s)
   on those 3 days: no text 5,564, text 4,079, LightGBM 2,588
 
 == 8.4 Combining ==
@@ -79,5 +79,6 @@ hours 7,272, mean 34,299
 == 8.5 Intervals ==
   small 10-90%: coverage 87.5%; below 6.3%, above 6.2%; mean width 7,322 rides/h
   coverage on holidays 60.8%, other days 88.4%
+  coverage by month (Jan-Oct): 83.6%, 83.6%, 90.3%, 92.8%, 86.8%, 82.6%, 88.4%, 91.8%, 85.0%, 89.7%
 
 figures saved: ['ch08_fig_01.png', 'ch08_fig_02.png', 'ch08_fig_03.png']

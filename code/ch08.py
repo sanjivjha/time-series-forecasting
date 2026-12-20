@@ -257,13 +257,15 @@ print(f"  small 10-90%: coverage {100*inside.mean():.1f}%; below {100*(yt<lo).me
       f"mean width {(hi-lo).mean():,.0f} rides/h")
 print(f"  coverage on holidays {100*inside[holm].mean():.1f}%, other days {100*inside[~holm].mean():.1f}%")
 cov_m = inside.groupby(tgt.month).mean()
+print("  coverage by month (Jan-Oct):", ", ".join(f"{100*v:.1f}%" for v in cov_m.values))
 fig, ax = new_fig()
 ax.bar(cov_m.index, cov_m.values * 100, color=ORANGE)
-ax.axhline(80, color=GREY, ls=":", lw=1)
-ax.text(10.4, 80, "nominal 80%", va="bottom", ha="right", fontsize=9, color=GREY)
+ax.axhline(80, color=GREY, ls=":", lw=1, label="nominal 80%")
+ax.legend(loc="upper right", fontsize=9)
 ax.set_xticks(range(1, 11), ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O"])
 ax.set_ylabel("Share of hours inside the 10-90% band, %")
-ax.set_ylim(0, 100)
+ax.set_ylim(0, 112)
+ax.set_yticks(range(0, 101, 20))
 ax.grid(axis="x", visible=False)
 finish(fig, ax, "Chronos-3 Small's 80% band runs a little wide, month by month",
        "Chronos-3 Small, zero-shot, hourly NYC rides, coverage by month, 2026",

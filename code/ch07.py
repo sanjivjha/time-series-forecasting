@@ -241,7 +241,7 @@ vals = [mae(yt, sn), mae(yt, p_nw), np.mean(maes), mae(yt, c3)]
 ax.bar(range(4), vals, color=[GREY, LIGHT, BLUE, ORANGE])
 ax.errorbar(2, np.mean(maes), yerr=[[np.mean(maes) - min(maes)], [max(maes) - np.mean(maes)]], color="black", capsize=4)
 for i, v in enumerate(vals):
-    ax.text(i, v + (max(maes) - np.mean(maes) if i == 2 else 0) + 60, f"{v:,.0f}", ha="center", va="bottom", fontsize=9)
+    ax.text(i, v + (max(maes) - np.mean(maes) + 180 if i == 2 else 60), f"{v:,.0f}", ha="center", va="bottom", fontsize=9)
 ax.set_xticks(range(4), names, fontsize=9)
 ax.set_ylabel("MAE, rides per hour")
 ax.grid(axis="x", visible=False)

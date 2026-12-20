@@ -30,6 +30,6 @@ TLC zone lookup: `LocationID`, `Borough`, `Zone`, `service_zone`. Source: TLC, s
 Hourly weather at 40.78 N, 73.97 W (Central Park), local time, from Open-Meteo (open-meteo.com), CC BY 4.0:
 
 - `temperature_2m`, `precipitation`, `snowfall`: what the weather was (Historical Weather API, ERA5 reanalysis), from 2019.
-- `temperature_2m_previous_day1`, `precipitation_previous_day1`: the forecast made 24 hours before each hour (Previous Runs API); temperature from 2022, precipitation from 19 January 2024 (missing before). For target hours 00:00-17:00 these forecasts exist at 18:00 the day before; for 18:00-23:00 they are up to six hours fresher than a forecaster would have, a small approximation the book states.
+- `temperature_2m_previous_day1`, `precipitation_previous_day1`: the forecast made 24 hours before each hour (Previous Runs API); temperature from 2022, precipitation from 19 January 2024 (missing before). For target hours 00:00-17:00 these forecasts exist at 18:00 the day before; for 19:00-23:00 they are up to five hours fresher than a forecaster would have, a small approximation the book states.
 
 Open-Meteo's free API is for non-commercial use; the script makes two requests.

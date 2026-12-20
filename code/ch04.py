@@ -80,7 +80,7 @@ ax.set_yticks(range(5), [f"origin {i+1}" for i in range(5)])
 ax.invert_yaxis()
 ax.set_xticks([])
 ax.grid(False)
-ax.text(1, 5.2, "blue: train on all data before the origin    orange: forecast the next block    grey: not yet seen",
+ax.text(1, 5.2, "blue: train on all data before the origin    orange: forecast the next block    gray: not yet seen",
         fontsize=9, color=GREY)
 finish(fig, ax, "A rolling-origin backtest replays the past one block at a time",
        "Expanding window; the model is refit at each origin before forecasting",

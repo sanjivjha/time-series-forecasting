@@ -4,7 +4,7 @@
   rolling origin, expanding, refit weekly          (53 fits): MAE 1,795
   rolling origin, sliding 365 days, refit monthly  (12 fits): MAE 2,011
   rolling origin, expanding from Feb 2019 incl. COVID, monthly: MAE 1,618
-  backtests took 164 s
+  backtests took 289 s
   MAE by quarter, hold-out vs weekly refit: {'hold-out': [2107, 1742, 1445, 2044], 'weekly': [2070, 1712, 1434, 1968]}
   bias over 2025: hold-out +106, weekly refit +92
   MAE by month (hold-out, weekly): [(2757, 2830), (2075, 1893), (1484, 1467), (1558, 1578), (2024, 1968), (1635, 1580), (1654, 1641), (1082, 1107), (1602, 1558), (1518, 1453), (2140, 2102), (2475, 2352)]

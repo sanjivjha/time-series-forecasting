@@ -122,7 +122,7 @@ for D, lab in [("2025-11-27", "Thanksgiving"), ("2025-12-25", "Christmas")]:
                 fontsize=9, color=GREY, arrowprops=dict(arrowstyle="-", color=GREY, lw=0.6))
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
 ax.set_ylabel("Rides per day, thousands")
-ax.legend(loc="upper left", fontsize=9)
+ax.legend(loc="lower left", fontsize=9)
 finish(fig, ax, "ETS misses each holiday, then carries it into the next days",
        "Daily NYC rides and two forecasts issued at 18:00 the day before, Nov-Dec 2025",
        os.path.join(IMG, "ch05_fig_01.png"))

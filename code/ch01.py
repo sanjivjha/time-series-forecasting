@@ -43,7 +43,7 @@ ax.set_xlim(week.index[0], week.index[-1] + pd.Timedelta(hours=1))
 ax.xaxis.set_major_formatter(__import__("matplotlib").dates.DateFormatter("%a\n%d %b"))
 ax.yaxis.set_major_formatter(__import__("matplotlib").ticker.FuncFormatter(lambda v, _: f"{v/1000:.0f}k"))
 ax.legend(loc="upper left", ncols=2)
-finish(fig, ax, "Two peaks on weekdays, one long evening at weekends",
+finish(fig, ax, "Two peaks on weekdays, one long evening on Saturday",
        "Hourly pickups in New York City, Monday 13 to Sunday 19 October 2025",
        os.path.join(IMG, "ch01_fig_01.png"))
 

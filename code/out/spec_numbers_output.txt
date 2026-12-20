@@ -17,7 +17,7 @@ congestion pricing start: 2025-01-05
 
 == 2. 2025 yardsticks: all rides, issued 18:00 the day before ==
 2025 rides: 292.9M, mean 33,436/h, peak 87,034, low 85; MASE scale (2022-24) 2,692
-  raw peak and low are clock-change artefacts; without those two hours: peak 73,324 (31 Dec 21:00), low 4,324 (04 Feb 03:00)
+  raw peak and low are clock-change artifacts; without those two hours: peak 73,324 (31 Dec 21:00), low 4,324 (04 Feb 03:00)
   same hour yesterday (leak after 17:00)   MAE   5,084  MAPE  24.3%  MASE 1.89
   seasonal naive (same hour last week)     MAE   2,833  MAPE  13.6%  MASE 1.05
   mean of last 4 weeks                     MAE   2,666  MAPE  12.7%  MASE 0.99
@@ -46,6 +46,8 @@ congestion pricing start: 2025-01-05
   2 Nov 2025 00:00-03:00 rides: [59886, 87034, 29257, 23629] (01:00 happens twice)
 
 == 6. Newest period: 2 Jan - 31 Oct 2026, LightGBM refit on 2022-2025; Chronos-3 zero-shot with --fm ==
+  NOTE (20 Dec 2026): the Chronos-3 rows below come from a run before cross_learning=False was set in the
+  chapter scripts; the book uses the Chapter 7 and 8 outputs (ch07_output.txt, ch08_output.txt), not these rows.
   chronos-3-tiny: 7,272 hours forecast in 14.7 s on CPU (2 threads); 10-90% band covers 85.6%
   chronos-3-small: 7,272 hours forecast in 127.1 s on CPU (2 threads); 10-90% band covers 83.1%
   hours 7,272, mean rides/h 34,299

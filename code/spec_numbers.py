@@ -64,7 +64,7 @@ def main(run_fm: bool):
         f" low {y[te].min():,.0f}; MASE scale (2022-24) {scale:,.0f}")
     clock = [pd.Timestamp("2025-03-09 02:00"), pd.Timestamp("2025-11-02 01:00")]  # missing and doubled hours
     c = y[te].drop(clock)
-    say(f"  raw peak and low are clock-change artefacts; without those two hours: peak {c.max():,.0f}"
+    say(f"  raw peak and low are clock-change artifacts; without those two hours: peak {c.max():,.0f}"
         f" ({c.idxmax():%d %b %H:%M}), low {c.min():,.0f} ({c.idxmin():%d %b %H:%M})")
     F = issue_time_features(y, w)
     t0 = time.time()

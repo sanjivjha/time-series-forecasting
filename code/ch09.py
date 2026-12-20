@@ -2,7 +2,7 @@
 
 Quantile forecasts and pinball loss, the newsvendor rule, CRPS, calibration, split and adaptive conformal
 intervals through the congestion-pricing change, reconciliation of borough and city forecasts, and drift in the
-taxi series. About 4 minutes on a laptop CPU.
+taxi series. About 2 minutes on a laptop CPU.
 """
 import os
 import sys

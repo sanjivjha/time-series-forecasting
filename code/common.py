@@ -1,4 +1,4 @@
-"""Shared data, splits, features and metrics for *Tomorrow's Number*.
+"""Shared data, splits, features and metrics for *Time-Series Forecasting: Tomorrow's Number*.
 
 Every chapter script imports from here. Nothing in this file is tuned on the test periods.
 

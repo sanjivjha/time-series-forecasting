@@ -11,7 +11,7 @@
   ETS(A,N,A)   2-day-ahead, parameters fixed from 2022-24: MAE 40,178 rides/day
   ETS(A,Ad,A)  2-day-ahead, parameters fixed from 2022-24: MAE 40,160 rides/day
   ETS(M,N,M)   2-day-ahead, parameters fixed from 2022-24: MAE 37,436 rides/day
-  ETS rolling took 17 s
+  ETS rolling took 16 s
   ETS(M,N,M): holidays MAE 61,152, other days 36,490
   LightGBM:      holidays MAE 24,633, other days 24,687
   ETS(A,N,A) alpha = 0.666, gamma = 0.079
